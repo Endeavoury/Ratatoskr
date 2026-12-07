@@ -7,7 +7,7 @@
 | Workflow ID / stage | `dns-implementation-20260913` / fuzzing (G9) |
 | Target | `protocol/dns` record-target resource growth |
 | Owner role | `protocol-orchestrator/g9-resource-policy-escalation-001` |
-| Status | `BLOCKED` |
+| Status | `COMPLETE` for the resource-policy question |
 | Revision | Local-only artifact at observed baseline `git:510d1a3617e0b66ed98b0980f277de689b5ae508` |
 | Source artifacts | Listed below, including the verified API-designer assessment and G9 execution evidence |
 | Assumptions | `-rss_limit_mb=1024` is mandatory and remains unchanged. G7 and G8 are independently `APPROVED`. |
@@ -22,7 +22,7 @@
 - Target protocol/component: DNS record-target parser resource policy.
 - Reason: a mandatory G9 resource failure exists, while the approved resource contract deliberately leaves numeric defaults unresolved and no evidence identifies a concrete private corrective path.
 - Blocking: true.
-- Status: `BLOCKED`.
+- Status: `COMPLETE` for this policy handoff.
 
 ## Source artifacts
 
@@ -58,8 +58,8 @@ Do not treat this handoff as authorization for implementation, review, fuzz reru
 
 ## Resolution (destination owner)
 
-Pending maintainer/product decision.
+The maintainer selected the existing DNS defaults and hard limits and retained the 1024 MiB G9 cap. [Recorded decision](../../native-readiness-001/decisions/g9-deferral.md)
 
 ## Closure (orchestrator after verification)
 
-Pending.
+The policy question is complete. G9 remains blocked by the earlier resource failure and the maintainer deferred its execution. Native documentation and compatibility work may proceed under the recorded decision.

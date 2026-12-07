@@ -22,3 +22,8 @@ if(RATOS_BUILD_CLI)
                 $<TARGET_FILE:ratos>)
     endif()
 endif()
+
+add_executable(ratos_dns_caller_driven_tests dns/dns_caller_driven_tests.c)
+target_link_libraries(ratos_dns_caller_driven_tests PRIVATE ratatoskr_static)
+add_test(NAME ratos_dns_caller_driven_tests COMMAND ratos_dns_caller_driven_tests)
+set_tests_properties(ratos_dns_caller_driven_tests PROPERTIES TIMEOUT 10)

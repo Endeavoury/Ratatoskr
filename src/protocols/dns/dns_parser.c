@@ -424,6 +424,7 @@ ratos_error ratos_dns_parse_response_limited(ratos_context *ctx, const uint8_t *
     if (total > RATOS_DNS_MAX_RECORDS) { ratos_set_error(ctx, "DNS response exceeds implementation record limit"); return RATOS_ERROR_PROTOCOL; }
     error = read_name(&reader, &question);
     if (error != RATOS_OK) goto cleanup;
+    error = RATOS_ERROR_PROTOCOL;
     if (read_u16(&reader, &qtype) != RATOS_OK || read_u16(&reader, &qclass) != RATOS_OK) goto cleanup;
     if (!names_equal(question, expected_name) || qtype != (uint16_t)expected_type || qclass != 1u) { ratos_set_error(ctx, "DNS response question does not match query"); goto cleanup; }
     result = (ratos_dns_result *)calloc(1u, sizeof(*result));

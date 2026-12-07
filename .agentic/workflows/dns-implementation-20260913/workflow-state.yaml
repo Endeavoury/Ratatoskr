@@ -10,9 +10,9 @@ workflow:
   request: .agentic/workflows/dns-implementation-20260913/request.md
   manifest: .agentic/workflows/dns-implementation-20260913/manifest.yaml
   baseline_revision: 42b0611efa90e4b62f06d07cca64044ae9f090a7
-  updated_at: 2026-09-28T20:28:16+02:00
+  updated_at: 2026-12-07T14:38:58Z
   scope_mode: implementation
-current_stage: fuzzing
+current_stage: final_review
 active_role: protocol-orchestrator
 stages:
   - id: request
@@ -74,6 +74,7 @@ stages:
     output_artifacts:
       - .agentic/workflows/dns-implementation-20260913/agents/protocol-api-designer/g4-api-design-001/api-design.md
       - .agentic/workflows/dns-implementation-20260913/agents/protocol-api-designer/g4-api-design-001/completion-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-api-designer/caller-driven-query-001/api-design.md
     gate: G4
   - id: vectors
     role: vector-designer
@@ -118,6 +119,8 @@ stages:
     output_artifacts:
       - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g6-native-implementation-001/implementation-report.md
       - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g6-native-implementation-001/completion-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g12-sync-error-remediation-001/implementation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/caller-driven-query-implementation-001/implementation-report.md
     gate: null
   - id: native_verification
     role: protocol-test-engineer
@@ -130,6 +133,10 @@ stages:
     output_artifacts:
       - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-native-verification-001/test-report.md
       - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-native-verification-001/completion-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/test-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/reviews/g7-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/test-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/reviews/g7-caller-driven-query.md
     gate: G7
   - id: security
     role: security-reviewer
@@ -142,6 +149,9 @@ stages:
       - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-accounting-security-rereview-001/security-review.md
       - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-accounting-security-rereview-001/reviews/g8-accounting-security-rereview.md
       - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-accounting-security-rereview-001/handoffs/dns-g8-001-configured-limits-remediation-still-incomplete.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/security-review.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/reviews/g8-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/caller-driven-query-security-001/reviews/g8-caller-driven-query.md
     gate: G8
   - id: fuzzing
     role: fuzz-engineer
@@ -180,22 +190,39 @@ stages:
     gate: G11
   - id: documentation
     role: documentation-writer
-    status: NOT_STARTED
-    depends_on: [conformance]
-    input_artifacts: []
-    output_artifacts: []
+    status: APPROVED
+    depends_on: [native_verification, security]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/decisions/g9-deferral.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-configured-limits-rereview-003/reviews/g7-configured-limits-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-configured-limits-security-rereview-001/reviews/g8-configured-limits-security-rereview.md
+    output_artifacts:
+      - docs/dns.md
+      - docs/abi.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/documentation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-correction-001/documentation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-tcp-doc-correction-001/completion-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/caller-driven-query-docs-001/documentation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/caller-driven-query-doc-rereview-001/reviews/g13-caller-driven-query-rereview.md
     gate: G13
   - id: compatibility
     role: compatibility-reviewer
-    status: NOT_STARTED
+    status: BLOCKED
     depends_on: [documentation]
-    input_artifacts: []
-    output_artifacts: []
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-rereview-001/reviews/g13-native-dns-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/handoffs/native-request-contract.md
+    output_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/compatibility-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/compatibility-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/reviews/g12-sync-error-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/caller-driven-query-compatibility-001/compatibility-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/caller-driven-query-compatibility-001/reviews/g12-caller-driven-query.md
     gate: G12
   - id: final_review
     role: final-reviewer
-    status: NOT_STARTED
-    depends_on: [compatibility]
+    status: BLOCKED
+    depends_on: [fuzzing, compatibility]
     input_artifacts: []
     output_artifacts: []
     gate: G14
@@ -242,8 +269,11 @@ gates:
     applicable: true
     rationale: Existing public C ABI requires designated independent binding-safety and compatibility evidence. The prior public-API approval remains evidence for its original candidate, but a new private context-ownership/lifecycle design candidate at git:4a37fc293c842b206190bad369e2a3e1ad00008c requires fresh scoped binding-lifetime and compatibility reviews before renewed implementation authority.
     status: APPROVED
-    record: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/g8-accounting-g4-g6-implementation-routing-001/preflight-verification.md
+    record: .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/caller-driven-query-abi-design-001/reviews/g4-abi-design.md
     input_revisions:
+      - caller-driven-design-sha256:745d725174fbc430b5eb5bbb30557e0d6d6f4538103abef55a0ea47f874551de
+      - .agentic/workflows/dns-implementation-20260913/agents/binding-api-designer/caller-driven-query-review-001/reviews/g4-caller-driven-query.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/g8-accounting-g4-g6-implementation-routing-001/preflight-verification.md
       - accounting-design-git:4a37fc293c842b206190bad369e2a3e1ad00008c
       - accounting-design-sha256:45206e6aaaaab1323af010eabe17e9ea2e19acac4c61ab5c73a8b21bd4c0b331
       - binding-lifetime-review-git:e04fefa07e72427adc7ecbab339fef96bc04b3b7
@@ -265,8 +295,10 @@ gates:
     applicable: true
     rationale: No native implementation work starts without G1-G5 approval. The prior G6 record remains historical evidence, but it is stale for the G8 accounting correction because the supplemental design and required core-internal paths were not in its approved candidate/write scope.
     status: APPROVED
-    record: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/g8-accounting-g4-g6-implementation-routing-001/preflight-verification.md
+    record: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/dns-product-001/delegations/c-protocol-implementer-caller-driven-query-implementation-001.md
     input_revisions:
+      - caller-driven-base-git:b310acdedcee93c8545b2180b5713355f6412a7a
+      - caller-driven-design-sha256:745d725174fbc430b5eb5bbb30557e0d6d6f4538103abef55a0ea47f874551de
       - g4-accounting-synthesis:4a37fc293c842b206190bad369e2a3e1ad00008c
       - binding-lifetime-review:e04fefa07e72427adc7ecbab339fef96bc04b3b7
       - compatibility-review-002:aa2ebfaa8379d74a539ef95caf02d925f799d229
@@ -274,10 +306,14 @@ gates:
       - authorized-private-paths:src/core/core_internal.h,src/core/context.c,src/protocols/dns/dns_internal.h,src/protocols/dns/dns_client.c
   - id: G7
     applicable: true
-    rationale: Fresh independent G7 reviewer approved configured-limits corrective candidate git:1a371fe8083e72304740d983dcb7f9f6033b6b7f at reviewer delivery git:510b5a131bcb3272caeb7eb1821444b35644cfcd. G8 remains separately CHANGES_REQUESTED pending a fresh independent security review; this G7 reflection does not route G8.
+    rationale: Independent implementation verification and independent acceptance of the positive test artifacts cover the pinned Linux product delta.
     status: APPROVED
-    record: .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-configured-limits-rereview-003/reviews/g7-configured-limits-rereview.md
+    record: .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/reviews/g7-caller-driven-query.md
     input_revisions:
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/caller-driven-query-security-001/reviews/g8-caller-driven-query.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/test-report.md
+      - correction-base:b310acdedcee93c8545b2180b5713355f6412a7a
+      - correction-parser-sha256:296460011befc2cf52fe780e9e2e15a6f4ff186b7f1b9c7056ecace2e6ea2147
       - remediation-candidate-git:7a0875e32ebaedb1d11b1736483e5d2a1df6dc25
       - remediation-artifact-delivery-git:3bb81004050ca860ce8d9572f4e834847daf5b96
       - fresh-independent-reviewer-assignment:deleg_c770b2ea/task-0
@@ -294,10 +330,14 @@ gates:
       - configured-limits-review-disposition:APPROVED
   - id: G8
     applicable: true
-    rationale: Fresh independent G8 security-reviewer approved exact configured-limits candidate git:1a371fe8083e72304740d983dcb7f9f6033b6b7f after fresh G7 approval. The designated reviewer recorded DNS-G8-001 resolved and DNS-G8-002 resolved/preserved with no unresolved blocking G8 finding; G9 and later stages remain not started and are not routed by this reflection.
+    rationale: Independent security review approved the pinned caller-driven product delta. Prior parser and configured-limit approvals are retained. The full G9 campaign is deferred.
     status: APPROVED
-    record: .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-configured-limits-security-rereview-001/reviews/g8-configured-limits-security-rereview.md
+    record: .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/caller-driven-query-security-001/reviews/g8-caller-driven-query.md
     input_revisions:
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/caller-driven-query-implementation-001/implementation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/test-report.md
+      - correction-base:b310acdedcee93c8545b2180b5713355f6412a7a
+      - correction-parser-sha256:296460011befc2cf52fe780e9e2e15a6f4ff186b7f1b9c7056ecace2e6ea2147
       - configured-limits-candidate-git:1a371fe8083e72304740d983dcb7f9f6033b6b7f
       - candidate-parent-git:509114307b862e8e339ded3eea5d483ea861d2d4
       - fresh-approved-g7-delivery-git:510b5a131bcb3272caeb7eb1821444b35644cfcd
@@ -343,19 +383,27 @@ gates:
   - id: G13
     applicable: true
     rationale: Final native public behavior requires evidence-matched documentation.
-    status: NOT_STARTED
-    record: null
-    input_revisions: []
+    status: APPROVED
+    record: .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/caller-driven-query-doc-rereview-001/reviews/g13-caller-driven-query-rereview.md
+    input_revisions:
+      - native-git:b310acdedcee93c8545b2180b5713355f6412a7a
+      - docs/dns.md sha256:26583be6f8d172e4f6d51a1fd8d523834759ace5f960b4ea60ced0c590ce8b61
+      - docs/abi.md sha256:cdb3f4134bc4ccc7d73299558789033947ca2c80997678a83e6bdc2b04477d3b
   - id: G12
     applicable: true
-    rationale: Existing public ABI and behavior require compatibility review.
-    status: NOT_STARTED
-    record: null
-    input_revisions: []
+    rationale: Linux native ABI continuity verified. Formal approval awaits explicit release treatment of existing synchronous behavior changes.
+    status: BLOCKED
+    record: .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/caller-driven-query-compatibility-001/reviews/g12-caller-driven-query.md
+    input_revisions:
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/caller-driven-query-compatibility-001/compatibility-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/caller-driven-query-doc-rereview-001/reviews/g13-caller-driven-query-rereview.md
+      - baseline-git:42b0611efa90e4b62f06d07cca64044ae9f090a7
+      - candidate-git:b310acdedcee93c8545b2180b5713355f6412a7a
+      - correction-parser-sha256:296460011befc2cf52fe780e9e2e15a6f4ff186b7f1b9c7056ecace2e6ea2147
   - id: G14
     applicable: true
-    rationale: Final independent workflow acceptance is required.
-    status: NOT_STARTED
+    rationale: Final independent acceptance requires an independently approved G9 disposition as well as approved documentation and compatibility evidence. The maintainer deferred G9 execution.
+    status: BLOCKED
     record: null
     input_revisions: []
 assignments:
@@ -1692,18 +1740,275 @@ assignments:
     expected_outputs:
       - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/g9-resource-policy-escalation-001/handoffs/dns-g9-resource-policy-to-maintainer-001.md
       - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/g9-resource-policy-escalation-001/completion-report.md
+  - id: g13-native-dns-001
+    stage_id: documentation
+    role: documentation-writer
+    status: CHANGES_REQUESTED
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/documentation-writer-g13-native-dns-001.md
+    agent_id: Codex /root/dns_documentation
+    allowed_paths:
+      - docs/dns.md
+      - docs/abi.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/documentation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - Git b310acdedcee93c8545b2180b5713355f6412a7a
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/decisions/g9-deferral.md
+    expected_outputs:
+      - docs/dns.md
+      - docs/abi.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/documentation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/completion-report.md
+  - id: g13-native-doc-review-001
+    stage_id: documentation
+    role: conformance-reviewer
+    status: COMPLETE
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/conformance-reviewer-g13-native-doc-review-001.md
+    agent_id: Codex /root/dns_doc_review
+    allowed_paths:
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-review-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-review-001/reviews/g13-native-dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-review-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - docs/dns.md
+      - docs/abi.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/documentation-report.md
+    expected_outputs:
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-review-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-review-001/reviews/g13-native-dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-review-001/completion-report.md
+  - id: g13-native-dns-correction-001
+    stage_id: documentation
+    role: documentation-writer
+    status: CHANGES_REQUESTED
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/documentation-writer-g13-native-dns-correction-001.md
+    agent_id: Codex /root/dns_documentation
+    allowed_paths:
+      - docs/dns.md
+      - docs/abi.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-correction-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-correction-001/documentation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-correction-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-review-001/reviews/g13-native-dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-001/documentation-report.md
+    expected_outputs:
+      - docs/dns.md
+      - docs/abi.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-correction-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-correction-001/documentation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-correction-001/completion-report.md
+  - id: g13-native-doc-rereview-001
+    stage_id: documentation
+    role: conformance-reviewer
+    status: COMPLETE
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/conformance-reviewer-g13-native-doc-rereview-001.md
+    agent_id: Codex /root/dns_doc_review
+    allowed_paths:
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-rereview-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-rereview-001/reviews/g13-native-dns-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-rereview-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - docs/dns.md
+      - docs/abi.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-native-dns-correction-001/documentation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/handoffs/native-request-contract.md
+    expected_outputs:
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-rereview-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-rereview-001/reviews/g13-native-dns-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-rereview-001/completion-report.md
+  - id: g13-tcp-doc-correction-001
+    stage_id: documentation
+    role: documentation-writer
+    status: READY_FOR_REVIEW
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/documentation-writer-g13-tcp-doc-correction-001.md
+    agent_id: Codex /root/dns_doc_escalation
+    allowed_paths:
+      - docs/dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-tcp-doc-correction-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-tcp-doc-correction-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/g13-native-doc-rereview-001/reviews/g13-native-dns-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/handoffs/native-request-contract.md
+    expected_outputs:
+      - docs/dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-tcp-doc-correction-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/documentation-writer/g13-tcp-doc-correction-001/completion-report.md
+  - id: g12-native-compatibility-001
+    stage_id: compatibility
+    role: compatibility-reviewer
+    status: COMPLETE
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/compatibility-reviewer-g12-native-compatibility-001.md
+    agent_id: Codex /root/dns_compatibility
+    allowed_paths:
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/compatibility-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/reviews/g12-native-dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - Git 42b0611efa90e4b62f06d07cca64044ae9f090a7
+      - Git b310acdedcee93c8545b2180b5713355f6412a7a
+      - docs/dns.md
+      - docs/abi.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/handoffs/native-request-contract.md
+    expected_outputs:
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/compatibility-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/reviews/g12-native-dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/completion-report.md
+  - id: g12-sync-error-remediation-001
+    stage_id: native_implementation
+    role: c-protocol-implementer
+    status: APPROVED
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/c-protocol-implementer-g12-sync-error-remediation-001.md
+    agent_id: Codex /root/dns_sync_fix
+    allowed_paths:
+      - src/protocols/dns/dns_parser.c
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g12-sync-error-remediation-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g12-sync-error-remediation-001/implementation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g12-sync-error-remediation-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/reviews/g12-native-dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/c-protocol-implementer-g12-sync-error-remediation-001.md
+    expected_outputs:
+      - src/protocols/dns/dns_parser.c
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g12-sync-error-remediation-001/implementation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g12-sync-error-remediation-001/completion-report.md
+  - id: g7-sync-error-review-001
+    stage_id: native_verification
+    role: protocol-test-engineer
+    status: COMPLETE
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/protocol-test-engineer-g7-sync-error-review-001.md
+    agent_id: Codex /root/dns_sync_g7
+    allowed_paths:
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/test-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/reviews/g7-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g12-sync-error-remediation-001/implementation-report.md
+      - parser sha256:296460011befc2cf52fe780e9e2e15a6f4ff186b7f1b9c7056ecace2e6ea2147
+    expected_outputs:
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/test-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/reviews/g7-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/completion-report.md
+  - id: g8-sync-error-review-001
+    stage_id: security
+    role: security-reviewer
+    status: COMPLETE
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/security-reviewer-g8-sync-error-review-001.md
+    agent_id: Codex /root/dns_sync_g8
+    allowed_paths:
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/security-review.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/reviews/g8-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/g12-sync-error-remediation-001/implementation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/reviews/g7-sync-error.md
+      - parser sha256:296460011befc2cf52fe780e9e2e15a6f4ff186b7f1b9c7056ecace2e6ea2147
+    expected_outputs:
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/security-review.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/reviews/g8-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/completion-report.md
+  - id: g12-sync-error-rereview-001
+    stage_id: compatibility
+    role: compatibility-reviewer
+    status: COMPLETE
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/compatibility-reviewer-g12-sync-error-rereview-001.md
+    agent_id: Codex /root/dns_compatibility
+    allowed_paths:
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/compatibility-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/reviews/g12-sync-error-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-native-compatibility-001/reviews/g12-native-dns.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/reviews/g7-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/reviews/g8-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/handoffs/native-request-contract.md
+    expected_outputs:
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/compatibility-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/reviews/g12-sync-error-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/completion-report.md
+  - id: caller-driven-query-implementation-001
+    stage_id: native_implementation
+    role: c-protocol-implementer
+    status: APPROVED
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/dns-product-001/delegations/c-protocol-implementer-caller-driven-query-implementation-001.md
+    agent_id: Codex /root/dns_product_impl
+    allowed_paths:
+      - include/ratatoskr/dns.h
+      - src/protocols/dns/dns_client.c
+      - src/protocols/dns/dns_internal.h
+      - src/protocols/dns/dns_clock.c
+      - src/protocols/dns/CMakeLists.txt
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/caller-driven-query-implementation-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/caller-driven-query-implementation-001/implementation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/caller-driven-query-implementation-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-api-designer/caller-driven-query-001/api-design.md
+      - .agentic/workflows/dns-implementation-20260913/agents/binding-api-designer/caller-driven-query-review-001/reviews/g4-caller-driven-query.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/caller-driven-query-abi-design-001/reviews/g4-abi-design.md
+    expected_outputs:
+      - include/ratatoskr/dns.h
+      - src/protocols/dns/dns_clock.c
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/caller-driven-query-implementation-001/implementation-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/caller-driven-query-implementation-001/completion-report.md
+  - id: caller-driven-query-native-tests-001
+    stage_id: native_verification
+    role: protocol-test-engineer
+    status: COMPLETE
+    delegation: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/dns-product-001/delegations/protocol-test-engineer-caller-driven-query-native-tests-001.md
+    agent_id: Codex /root/dns_product_test
+    allowed_paths:
+      - tests/dns/dns_caller_driven_tests.c
+      - tests/CMakeLists.txt
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/README.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/test-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/reviews/g7-caller-driven-query.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/completion-report.md
+    readonly_paths: [all other repository paths]
+    input_artifacts:
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-api-designer/caller-driven-query-001/api-design.md
+      - .agentic/workflows/dns-implementation-20260913/agents/c-protocol-implementer/caller-driven-query-implementation-001/implementation-report.md
+    expected_outputs:
+      - tests/dns/dns_caller_driven_tests.c
+      - tests/CMakeLists.txt
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/test-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/reviews/g7-caller-driven-query.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/caller-driven-query-native-tests-001/completion-report.md
 blocked_by:
-  - id: DNS-BINDING-SCOPE-001
-    reason: Binding scope needs maintainer decision before binding gates can become applicable.
+  - id: DNS-G12-RELEASE-BEHAVIOR
+    reason: Formal G12 needs approved documentation and a maintainer decision on release treatment of observable synchronous resource and unsupported-extension behavior.
     owner_role: maintainer
-    handoff: null
-  - id: DNS-G9-RESOURCE-POLICY-MAINTAINER-001
-    reason: Maintainer/product numeric DNS resource default/hard-limit policy is unresolved; G9 result does not identify an authorized private corrective path and current G6 excludes parser work.
-    owner_role: maintainer/product
-    handoff: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/g9-resource-policy-escalation-001/handoffs/dns-g9-resource-policy-to-maintainer-001.md
+    handoff: .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/dns-product-001/handoffs/release-compatibility.md
+  - id: DNS-G9-DEFERRED-RESOURCE-FAILURE
+    reason: Final acceptance requires independently accepted G9 evidence. The previous record-target campaign exceeded 1024 MiB and the maintainer deferred execution.
+    owner_role: protocol-orchestrator
+    handoff: .agentic/workflows/dns-implementation-20260913/agents/fuzz-engineer/g9-record-resource-triage-001/handoffs/g9-record-resource-triage-to-protocol-orchestrator.md
 
-decisions: []
+decisions:
+  - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/decisions/g9-deferral.md
 handoffs:
+  - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/dns-product-001/handoffs/release-compatibility.md
+  - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/handoffs/native-request-contract.md
   - .agentic/workflows/dns-implementation-20260913/agents/protocol-researcher/research-001/handoffs/research-to-analyst-g1.md
   - .agentic/workflows/dns-implementation-20260913/agents/protocol-analyst/analysis-001/handoffs/analysis-to-modeler-g2.md
   - .agentic/workflows/dns-implementation-20260913/agents/protocol-api-designer/g3-api-001/handoffs/g3-to-modeler-tcp-semantics.md
@@ -2752,3 +3057,24 @@ history:
       - .agentic/workflows/dns-implementation-20260913/agents/fuzz-engineer/g9-name-harness-bounds-remediation-003/fuzz-results.md
       - .agentic/workflows/dns-implementation-20260913/agents/fuzz-engineer/g9-name-harness-bounds-remediation-003/handoffs/g9-name-harness-bounds-remediation-to-protocol-orchestrator.md
       - .agentic/workflows/dns-implementation-20260913/agents/fuzz-engineer/g9-name-harness-bounds-remediation-003/completion-report.md
+  - at: 2026-12-07T13:25:39Z
+    actor: protocol-orchestrator/native-readiness-001
+    event: "Recorded the maintainer's decision to keep current DNS defaults and the 1024 MiB cap, defer G9, and continue native documentation and compatibility in sequence. G9 and final acceptance remain blocked."
+    references:
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/decisions/g9-deferral.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/delegations/documentation-writer-g13-native-dns-001.md
+  - at: 2026-12-07T13:56:37Z
+    actor: protocol-orchestrator/native-readiness-001
+    event: "Recorded independent G7 and G8 approval of the private DNS parser correction and G12 verification that DNS-G12-001 is resolved. Documentation corrections are submitted. Technical disposition, release treatment, and deferred G9 are still required for final acceptance."
+    references:
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-test-engineer/g7-sync-error-review-001/reviews/g7-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/security-reviewer/g8-sync-error-review-001/reviews/g8-sync-error.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/g12-sync-error-rereview-001/reviews/g12-sync-error-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/native-readiness-001/completion-report.md
+  - at: 2026-12-07T14:38:58Z
+    actor: protocol-orchestrator/dns-product-001
+    event: "Completed the local Linux DNS product. Recorded independent G4/G7/G8/G13 evidence, Linux ABI verification, closure of the request contract findings, and deferred G9 and formal release checks."
+    references:
+      - .agentic/workflows/dns-implementation-20260913/agents/protocol-orchestrator/dns-product-001/completion-report.md
+      - .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/caller-driven-query-doc-rereview-001/reviews/g13-caller-driven-query-rereview.md
+      - .agentic/workflows/dns-implementation-20260913/agents/compatibility-reviewer/caller-driven-query-compatibility-001/reviews/g12-caller-driven-query.md

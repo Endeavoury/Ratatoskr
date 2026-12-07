@@ -1,0 +1,3 @@
+# Independent DNS G7 synchronous error review
+
+ACTIVE ROLE: protocol-test-engineer; assignment `g7-sync-error-review-001`, reviewer Codex `/root/dns_sync_g7`. Command root `/mnt/development/Codex/Ratatoskr-dns-implementation-20260913`; workspace is this directory. The sole subject is the one-line private parser correction for DNS-G12-001, at HEAD `b310acdedcee93c8545b2180b5713355f6412a7a` plus parser SHA-256 `296460011befc2cf52fe780e9e2e15a6f4ff186b7f1b9c7056ecace2e6ea2147`. Only the four assigned records are writable. See `test-report.md`, `reviews/g7-sync-error.md`, and `completion-report.md`. Shared workflow state is orchestrator-owned.

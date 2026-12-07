@@ -210,7 +210,11 @@ static int request_acquire_tcp_connection_slot(ratos_dns_request *r) {
     r->tcp_connection_slot_held = 1u;
     return 1;
 }
+static void request_free_query(ratos_dns_request *r) {
+    free(r->query_wire); r->query_wire = NULL; r->query_wire_length = 0u;
+}
 static void request_cleanup_unpublished(ratos_dns_request *r) {
+    request_free_query(r);
     free(r->frame); r->frame = NULL;
     r->frame_length = r->frame_used = r->prefix_used = 0u;
     ratos_dns_result_destroy(r->result); r->result = NULL;
@@ -266,17 +270,61 @@ ratos_error ratos_dns_context_set_dns_limits(ratos_context *ctx, const ratos_dns
 }
 ratos_error ratos_dns_request_start(ratos_context *ctx, const char *name, const ratos_dns_request_options *o, ratos_dns_request **out) {
     ratos_dns_request *r; size_t n; ratos_dns_limits limits;
+    ratos_dns_packet packet = {0}; ratos_error error; uint64_t now;
     if (out != NULL) *out = NULL;
     if (ctx == NULL || name == NULL || o == NULL || out == NULL || o->struct_size < sizeof(*o) || o->recursion_desired > 1u || o->reserved[0] || o->reserved[1] || o->reserved0[0] || o->reserved0[1] || o->reserved0[2] || o->reserved0[3] || o->reserved0[4] || o->reserved0[5] || o->reserved0[6] || !endpoint_valid(o->upstream)) return RATOS_ERROR_INVALID_ARGUMENT;
     n = strlen(name); if (n == 0u || n > 255u || !request_name_valid(name)) return RATOS_ERROR_INVALID_ARGUMENT;
     if (ratos_dns_effective_limits(&ctx->dns_limits, &limits) != RATOS_OK) return RATOS_ERROR_INVALID_ARGUMENT;
+    if (o->deadline_monotonic_ns != 0u) {
+        error = ratos_dns_monotonic_now_ns(&now);
+        if (error != RATOS_OK) return error;
+        if (now >= o->deadline_monotonic_ns) return RATOS_ERROR_TIMEOUT;
+    }
     if (ctx->dns_outstanding_requests >= limits.max_outstanding_requests) return RATOS_ERROR_OUT_OF_MEMORY;
     r = (ratos_dns_request *)calloc(1u, sizeof(*r)); if (r == NULL) return RATOS_ERROR_OUT_OF_MEMORY;
-    r->name = ratos_strdup(name); if (r->name == NULL) { free(r); return RATOS_ERROR_OUT_OF_MEMORY; }
     r->context = ctx; r->id = query_id(); r->type = RATOS_DNS_A; r->recursion_desired = o->recursion_desired; r->limits = limits; r->state = RATOS_DNS_REQUEST_STATE_UDP_PENDING;
+    r->deadline_monotonic_ns = o->deadline_monotonic_ns;
+    error = ratos_dns_build_query(ctx, name, r->type, r->recursion_desired, r->id, &packet, &r->name);
+    if (error != RATOS_OK) { free(r); return error; }
+    if (packet.length > UINT16_MAX || packet.length > SIZE_MAX - 2u) { error = RATOS_ERROR_GENERIC; goto fail; }
+    r->query_wire_length = packet.length + 2u;
+    r->query_wire = (uint8_t *)malloc(r->query_wire_length);
+    if (r->query_wire == NULL) { error = RATOS_ERROR_OUT_OF_MEMORY; goto fail; }
+    r->query_wire[0] = (uint8_t)(packet.length >> 8); r->query_wire[1] = (uint8_t)packet.length;
+    memcpy(r->query_wire + 2u, packet.data, packet.length); free(packet.data); packet.data = NULL;
     r->upstream = *o->upstream; memcpy(r->upstream_address, o->upstream->address, o->upstream->address_len); r->upstream.address = r->upstream_address;
-    if (!request_acquire_outstanding_slot(r)) { free(r->name); free(r); return RATOS_ERROR_OUT_OF_MEMORY; }
+    if (!request_acquire_outstanding_slot(r)) { error = RATOS_ERROR_OUT_OF_MEMORY; goto fail; }
     context_attach_request(r); *out = r; return RATOS_OK;
+fail:
+    free(packet.data); request_free_query(r); free(r->name); free(r); return error;
+}
+ratos_error ratos_dns_request_get_query(const ratos_dns_request *r, const uint8_t **out_bytes, size_t *out_length) {
+    if (out_bytes != NULL) *out_bytes = NULL;
+    if (out_length != NULL) *out_length = 0u;
+    if (r == NULL || r->context == NULL || out_bytes == NULL || out_length == NULL ||
+        (r->state != RATOS_DNS_REQUEST_STATE_UDP_PENDING && r->state != RATOS_DNS_REQUEST_STATE_TCP_PENDING)) return RATOS_ERROR_INVALID_ARGUMENT;
+    if (r->state == RATOS_DNS_REQUEST_STATE_UDP_PENDING) { *out_bytes = r->query_wire + 2u; *out_length = r->query_wire_length - 2u; }
+    else { *out_bytes = r->query_wire; *out_length = r->query_wire_length; }
+    return RATOS_OK;
+}
+static ratos_error request_check_expiry(ratos_dns_request *r, ratos_dns_event *e) {
+    uint64_t now; ratos_error error;
+    if (r->deadline_monotonic_ns == 0u) return RATOS_OK;
+    error = ratos_dns_monotonic_now_ns(&now);
+    if (error != RATOS_OK) { request_event(r,e,RATOS_DNS_EVENT_NONE); return error; }
+    if (now >= r->deadline_monotonic_ns) {
+        request_fail(r,RATOS_DNS_ERROR_CLASS_TRANSPORT,RATOS_DNS_TRANSPORT_FAILURE_TIMEOUT);
+        request_event(r,e,RATOS_DNS_EVENT_TERMINAL_ERROR); return RATOS_ERROR_TIMEOUT;
+    }
+    return RATOS_OK;
+}
+ratos_error ratos_dns_request_check_deadline(ratos_dns_request *r, ratos_dns_event *e) {
+    ratos_error error;
+    if (e != NULL) ratos_dns_event_init(e);
+    if (r == NULL || r->context == NULL || e == NULL) return RATOS_ERROR_INVALID_ARGUMENT;
+    if (r->state != RATOS_DNS_REQUEST_STATE_UDP_PENDING && r->state != RATOS_DNS_REQUEST_STATE_TCP_PENDING) { request_event(r,e,RATOS_DNS_EVENT_NONE); return RATOS_ERROR_INVALID_ARGUMENT; }
+    error = request_check_expiry(r,e); if (error != RATOS_OK) return error;
+    request_event(r,e,RATOS_DNS_EVENT_PENDING); return RATOS_OK;
 }
 static int matching_peer(const ratos_dns_request *r, const ratos_dns_endpoint *p) { return endpoint_valid(p) && p->family == r->upstream.family && p->port == r->upstream.port && p->address_len == r->upstream.address_len && memcmp(p->address, r->upstream.address, p->address_len) == 0; }
 static ratos_error request_parse(ratos_dns_request *r, const uint8_t *b, size_t n, ratos_dns_event *e) {
@@ -293,18 +341,21 @@ static ratos_error request_parse(ratos_dns_request *r, const uint8_t *b, size_t 
         }
         r->state=RATOS_DNS_REQUEST_STATE_TCP_PENDING; request_event(r,e,RATOS_DNS_EVENT_NEED_TCP_FALLBACK); return RATOS_OK;
     }
-    r->result=result; r->state=RATOS_DNS_REQUEST_STATE_COMPLETE; request_release_slots(r); request_event(r,e,RATOS_DNS_EVENT_COMPLETE); return RATOS_OK;
+    request_free_query(r); r->result=result; r->state=RATOS_DNS_REQUEST_STATE_COMPLETE; request_release_slots(r); request_event(r,e,RATOS_DNS_EVENT_COMPLETE); return RATOS_OK;
 }
 ratos_error ratos_dns_request_receive_udp(ratos_dns_request *r,const uint8_t *b,size_t n,const ratos_dns_endpoint *p,ratos_dns_event *e) {
     if (e != NULL) ratos_dns_event_init(e);
     if (r == NULL || r->context == NULL || e == NULL || (b == NULL && n != 0u) || !endpoint_valid(p)) return RATOS_ERROR_INVALID_ARGUMENT;
     if (r->state != RATOS_DNS_REQUEST_STATE_UDP_PENDING) { request_event(r,e,RATOS_DNS_EVENT_NONE); return RATOS_ERROR_INVALID_ARGUMENT; }
+    { ratos_error error = request_check_expiry(r,e); if (error != RATOS_OK) return error; }
     if (!matching_peer(r,p) || n < 2u || (((uint16_t)b[0]<<8|b[1]) != r->id) || (n >= 4u && (b[2]&0x78u)!=0u)) { request_event(r,e,RATOS_DNS_EVENT_IGNORED_NONMATCHING); return RATOS_OK; }
     return request_parse(r,b,n,e);
 }
 ratos_error ratos_dns_request_receive_tcp(ratos_dns_request *r,const uint8_t *b,size_t n,size_t *used,ratos_dns_event *e) {
     size_t take; if (used != NULL) *used=0u; if (e != NULL) ratos_dns_event_init(e); if (r==NULL||r->context==NULL||used==NULL||e==NULL||(b==NULL&&n!=0u)) return RATOS_ERROR_INVALID_ARGUMENT;
     if (r->state != RATOS_DNS_REQUEST_STATE_TCP_PENDING) { request_event(r,e,RATOS_DNS_EVENT_NONE); return RATOS_ERROR_INVALID_ARGUMENT; }
+    { ratos_error error = request_check_expiry(r,e); if (error != RATOS_OK) return error; }
+    if (n == 0u) { request_event(r,e,RATOS_DNS_EVENT_PENDING); return RATOS_OK; }
     while (r->prefix_used < 2u && *used < n) r->prefix[r->prefix_used++] = b[(*used)++];
     if (r->prefix_used < 2u) { request_event(r,e,RATOS_DNS_EVENT_PENDING); return RATOS_OK; }
     if (r->frame == NULL) { r->frame_length=((size_t)r->prefix[0]<<8)|r->prefix[1]; if (r->frame_length==0u) { request_fail(r,RATOS_DNS_ERROR_CLASS_MALFORMED_RESPONSE,0u); request_event(r,e,RATOS_DNS_EVENT_TERMINAL_ERROR); return RATOS_ERROR_PROTOCOL; } if (r->frame_length > r->limits.max_tcp_frame_bytes) { request_fail(r,RATOS_DNS_ERROR_CLASS_RESOURCE_LIMIT,0u); request_event(r,e,RATOS_DNS_EVENT_TERMINAL_ERROR); return RATOS_ERROR_OUT_OF_MEMORY; } r->frame=(uint8_t*)malloc(r->frame_length); if(!r->frame){request_fail(r,RATOS_DNS_ERROR_CLASS_RESOURCE_LIMIT,0u);request_event(r,e,RATOS_DNS_EVENT_TERMINAL_ERROR);return RATOS_ERROR_OUT_OF_MEMORY;} }
@@ -315,4 +366,4 @@ ratos_error ratos_dns_request_transport_failed(ratos_dns_request *r,ratos_dns_tr
 ratos_error ratos_dns_request_cancel(ratos_dns_request *r,ratos_dns_event *e) { if(e!=NULL)ratos_dns_event_init(e);if(r==NULL||r->context==NULL||e==NULL)return RATOS_ERROR_INVALID_ARGUMENT;if(r->state==RATOS_DNS_REQUEST_STATE_CANCELLED){request_event(r,e,RATOS_DNS_EVENT_CANCELLED);return RATOS_OK;}if(r->state!=RATOS_DNS_REQUEST_STATE_UDP_PENDING&&r->state!=RATOS_DNS_REQUEST_STATE_TCP_PENDING){request_event(r,e,RATOS_DNS_EVENT_NONE);return RATOS_ERROR_INVALID_ARGUMENT;}request_cleanup_unpublished(r);r->state=RATOS_DNS_REQUEST_STATE_CANCELLED;r->error_class=RATOS_DNS_ERROR_CLASS_CANCELLED;r->transport_failure=RATOS_DNS_TRANSPORT_FAILURE_NONE;request_release_slots(r);request_event(r,e,RATOS_DNS_EVENT_CANCELLED);return RATOS_OK; }
 ratos_error ratos_dns_request_take_result(ratos_dns_request *r,ratos_dns_result **out) {if(out!=NULL)*out=NULL;if(r==NULL||out==NULL||r->state!=RATOS_DNS_REQUEST_STATE_COMPLETE||r->result==NULL)return RATOS_ERROR_INVALID_ARGUMENT;*out=r->result;r->result=NULL;return RATOS_OK;}
 ratos_dns_request_state ratos_dns_request_get_state(const ratos_dns_request *r){return r?r->state:RATOS_DNS_REQUEST_STATE_NEW;} ratos_dns_error_class ratos_dns_request_error_class(const ratos_dns_request *r){return r?r->error_class:RATOS_DNS_ERROR_CLASS_NONE;} ratos_dns_transport_failure ratos_dns_request_transport_failure(const ratos_dns_request *r){return r?r->transport_failure:RATOS_DNS_TRANSPORT_FAILURE_NONE;}
-void ratos_dns_request_destroy(ratos_dns_request *r){if(r!=NULL){if(r->context!=NULL&&(r->state==RATOS_DNS_REQUEST_STATE_UDP_PENDING||r->state==RATOS_DNS_REQUEST_STATE_TCP_PENDING)){request_cleanup_unpublished(r);r->state=RATOS_DNS_REQUEST_STATE_CANCELLED;r->error_class=RATOS_DNS_ERROR_CLASS_CANCELLED;r->transport_failure=RATOS_DNS_TRANSPORT_FAILURE_NONE;}request_release_slots(r);context_unlink_request(r);r->context=NULL;free(r->name);free(r->frame);ratos_dns_result_destroy(r->result);free(r);}} uint64_t ratos_dns_capabilities(void){return RATOS_DNS_CAP_UDP_UNICAST_QUERY|RATOS_DNS_CAP_TCP_AFTER_UDP_TC|RATOS_DNS_CAP_INCREMENTAL_TCP_INPUT|RATOS_DNS_CAP_REQUEST_CANCELLATION|RATOS_DNS_CAP_RESOURCE_CONFIGURATION|RATOS_DNS_CAP_OPAQUE_ORDINARY_RDATA;}
+void ratos_dns_request_destroy(ratos_dns_request *r){if(r!=NULL){if(r->context!=NULL&&(r->state==RATOS_DNS_REQUEST_STATE_UDP_PENDING||r->state==RATOS_DNS_REQUEST_STATE_TCP_PENDING)){request_cleanup_unpublished(r);r->state=RATOS_DNS_REQUEST_STATE_CANCELLED;r->error_class=RATOS_DNS_ERROR_CLASS_CANCELLED;r->transport_failure=RATOS_DNS_TRANSPORT_FAILURE_NONE;}request_release_slots(r);context_unlink_request(r);r->context=NULL;free(r->name);free(r->frame);request_free_query(r);ratos_dns_result_destroy(r->result);free(r);}} uint64_t ratos_dns_capabilities(void){return RATOS_DNS_CAP_UDP_UNICAST_QUERY|RATOS_DNS_CAP_TCP_AFTER_UDP_TC|RATOS_DNS_CAP_INCREMENTAL_TCP_INPUT|RATOS_DNS_CAP_REQUEST_CANCELLATION|RATOS_DNS_CAP_RESOURCE_CONFIGURATION|RATOS_DNS_CAP_OPAQUE_ORDINARY_RDATA|RATOS_DNS_CAP_CALLER_DRIVEN_QUERY;}

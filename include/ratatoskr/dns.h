@@ -61,13 +61,22 @@ typedef struct ratos_dns_endpoint { uint32_t struct_size; ratos_dns_address_fami
 typedef struct ratos_dns_request_options { uint32_t struct_size; const ratos_dns_endpoint *upstream; uint64_t deadline_monotonic_ns; uint8_t recursion_desired; uint8_t reserved0[7]; uint64_t reserved[2]; } ratos_dns_request_options;
 typedef struct ratos_dns_limits { uint32_t struct_size; uint32_t max_udp_message_bytes; uint32_t max_tcp_frame_bytes; uint32_t max_total_rrs; uint32_t max_name_expansion_bytes; uint32_t max_compression_pointer_traversals; uint32_t max_typed_field_bytes; uint32_t max_outstanding_requests; uint32_t max_connections; uint32_t reserved0; uint64_t reserved[2]; } ratos_dns_limits;
 typedef struct ratos_dns_request ratos_dns_request;
-enum { RATOS_DNS_CAP_UDP_UNICAST_QUERY=1ull<<0, RATOS_DNS_CAP_TCP_AFTER_UDP_TC=1ull<<1, RATOS_DNS_CAP_INCREMENTAL_TCP_INPUT=1ull<<2, RATOS_DNS_CAP_REQUEST_CANCELLATION=1ull<<3, RATOS_DNS_CAP_RESOURCE_CONFIGURATION=1ull<<4, RATOS_DNS_CAP_OPAQUE_ORDINARY_RDATA=1ull<<5 };
+enum { RATOS_DNS_CAP_UDP_UNICAST_QUERY=1ull<<0, RATOS_DNS_CAP_TCP_AFTER_UDP_TC=1ull<<1, RATOS_DNS_CAP_INCREMENTAL_TCP_INPUT=1ull<<2, RATOS_DNS_CAP_REQUEST_CANCELLATION=1ull<<3, RATOS_DNS_CAP_RESOURCE_CONFIGURATION=1ull<<4, RATOS_DNS_CAP_OPAQUE_ORDINARY_RDATA=1ull<<5, RATOS_DNS_CAP_CALLER_DRIVEN_QUERY=1ull<<6 };
 RATOS_API void ratos_dns_event_init(ratos_dns_event *event);
 RATOS_API void ratos_dns_endpoint_init(ratos_dns_endpoint *endpoint);
 RATOS_API void ratos_dns_request_options_init(ratos_dns_request_options *options);
 RATOS_API void ratos_dns_limits_init(ratos_dns_limits *limits);
 RATOS_API ratos_error ratos_dns_context_set_dns_limits(ratos_context *context, const ratos_dns_limits *limits);
 RATOS_API ratos_error ratos_dns_request_start(ratos_context *context, const char *name, const ratos_dns_request_options *options, ratos_dns_request **out_request);
+/* The immutable view is borrowed until the pending state changes or the context
+ * or request is destroyed. UDP returns the payload; TCP includes its length prefix.
+ * Serialize access to each context and its attached requests, including this view. */
+RATOS_API ratos_error ratos_dns_request_get_query(const ratos_dns_request *request, const uint8_t **out_bytes, size_t *out_length);
+/* Sample the platform monotonic clock in nanoseconds from an unspecified origin.
+ * A zero deadline disables enforcement; nonzero deadlines use this clock's domain. */
+RATOS_API ratos_error ratos_dns_monotonic_now_ns(uint64_t *out_now_ns);
+/* Poll a pending request's absolute deadline; no background timer is installed. */
+RATOS_API ratos_error ratos_dns_request_check_deadline(ratos_dns_request *request, ratos_dns_event *event);
 RATOS_API ratos_error ratos_dns_request_receive_udp(ratos_dns_request *request, const uint8_t *datagram, size_t datagram_len, const ratos_dns_endpoint *peer, ratos_dns_event *event);
 RATOS_API ratos_error ratos_dns_request_receive_tcp(ratos_dns_request *request, const uint8_t *bytes, size_t bytes_len, size_t *out_consumed, ratos_dns_event *event);
 RATOS_API ratos_error ratos_dns_request_transport_failed(ratos_dns_request *request, ratos_dns_transport_failure why, ratos_dns_event *event);

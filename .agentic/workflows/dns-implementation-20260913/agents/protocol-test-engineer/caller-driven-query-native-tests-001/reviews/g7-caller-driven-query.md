@@ -1,0 +1,5 @@
+# Independent implementation review: caller-driven query
+
+Reviewer: protocol-test-engineer/caller-driven-query-native-tests-001, distinct from c-protocol-implementer/caller-driven-query-implementation-001. Subject: implementation report and exact hashes listed in test-report.md; approved design SHA-256 745d725174fbc430b5eb5bbb30557e0d6d6f4538103abef55a0ea47f874551de. Scope is native implementation only, not approval of the reviewer's own new test artifact.
+
+Disposition: no implementation discrepancy found in the bounded review. Inspected request start, retained query and fallback framing, expiry ordering, feed initialization and consumption, terminal cleanup, detachment, result ownership, and platform clock conversion; exercised the public behavior described in test-report.md under sanitizers. The prior parser fix hash matches. These observations are not a security review or full platform/ABI compatibility certification. Clock failure and allocation failure paths were inspected but not injected. The new tests and their evidence require a separate independent review before any gate advancement.

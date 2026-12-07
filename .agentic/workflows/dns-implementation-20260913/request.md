@@ -31,3 +31,9 @@
 - **Applicable gates:** G0–G9, G12–G14 are applicable to the governed native implementation flow. `BINDING_DESIGN`, G10 and G11 are currently not applicable because no binding target is authorized in this workflow scope.
 - **Acceptance:** Initialize traceable workflow artifacts; obtain a `READY_FOR_REVIEW` researcher inventory; require independent G1 before routing analysis. No implementation may begin before G1–G6 are approved.
 - **Blocking choices:** A product owner/maintainer must decide whether any existing binding is in scope before binding design/exposure. This does not block DNS source discovery.
+
+## Native workflow resumption
+
+The maintainer selected native DNS scope, retained the current DNS resource defaults and 1024 MiB fuzzing cap, and deferred G9 for this session. Native documentation, its independent review, and compatibility assessment proceed in that order. Final acceptance still depends on G9. [Maintainer decision](agents/protocol-orchestrator/native-readiness-001/decisions/g9-deferral.md)
+
+The maintainer subsequently requested a usable DNS product and authorized deferring checks that cannot be completed now. Deliver the native library and CLI with working blocking and caller-driven DNS paths. Preserve existing ABI 1 layouts and resource defaults, run available local verification, and retain deferred checks as open evidence. [Product completion scope](agents/protocol-orchestrator/dns-product-001/README.md)

@@ -74,6 +74,8 @@ struct ratos_dns_request {
     uint8_t prefix[2]; size_t prefix_used;
     uint8_t *frame; size_t frame_length; size_t frame_used;
     ratos_dns_result *result;
+    uint64_t deadline_monotonic_ns;
+    uint8_t *query_wire; size_t query_wire_length;
 };
 
 ratos_error ratos_dns_build_query(ratos_context *ctx, const char *name,

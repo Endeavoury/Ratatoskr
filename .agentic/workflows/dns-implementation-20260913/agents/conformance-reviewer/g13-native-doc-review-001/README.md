@@ -1,0 +1,3 @@
+# Independent G13 native DNS documentation review
+
+ACTIVE ROLE: conformance-reviewer. Assignment: `g13-native-doc-review-001`, reviewer `/root/dns_doc_review`; author `documentation-writer/g13-native-dns-001`, `/root/dns_documentation`. Scope is the exact native DNS and ABI documentation candidate and supporting native evidence, excluding G9 and G11. Commands ran in `/mnt/development/Codex/Ratatoskr-dns-implementation-20260913`. The only writable files are this README, `reviews/g13-native-dns.md`, and `completion-report.md`. Source, documentation and state are read-only. Input and disposition details are in the review.
