@@ -1,0 +1,3 @@
+# G13 documentation correction recheck
+
+ACTIVE ROLE: conformance-reviewer. Reviewer Codex /root/dns_product_doc_review, independent of documentation and implementation authors. Scope: recheck DOC-FALLBACK-001 and DOC-MIGRATION-001 and scoped native documentation acceptance. Command working directory: /mnt/development/Codex/Ratatoskr-dns-implementation-20260913. Workspace: .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/caller-driven-query-doc-rereview-001/. Only this README, reviews/g13-caller-driven-query-rereview.md and completion-report.md are writable under the assignment. All other files are read-only.

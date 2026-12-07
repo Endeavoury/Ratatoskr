@@ -1,0 +1,3 @@
+# Independent caller-driven DNS documentation review
+
+ACTIVE ROLE: conformance-reviewer. Workflow dns-implementation-20260913; assignment caller-driven-query-doc-review-001; reviewer Codex /root/dns_product_doc_review. Command working directory: /mnt/development/Codex/Ratatoskr-dns-implementation-20260913. Workspace: .agentic/workflows/dns-implementation-20260913/agents/conformance-reviewer/caller-driven-query-doc-review-001/. Scope and only writable files are this README, reviews/g13-caller-driven-query.md, and completion-report.md, as assigned by protocol-orchestrator/dns-product-001/delegations/conformance-reviewer-caller-driven-query-doc-review-001.md. All source, tests, documentation and shared state are read-only.
