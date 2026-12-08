@@ -4,10 +4,13 @@ ratos \- Ratatoskr networking toolkit
 .SH SYNOPSIS
 .B ratos dns
 .RI [ type ] " name " [ options ]
+.br
+.B ratos help dns
 .SH DESCRIPTION
 .B ratos
 is the native CLI for Ratatoskr. The initial command queries DNS through the same C
 core used by language bindings.
+Plain output prints one answer value per line to stdout.
 .SH DNS TYPES
 A, AAAA, CNAME, MX, TXT, NS, PTR, SOA, SRV, NAPTR, and CAA.
 .SH OPTIONS
@@ -24,6 +27,14 @@ Set the transport timeout.
 .B \-\-json
 Write stable structured JSON.
 .TP
+.B \-\-table
+Show the query type, resolver, and DNS response code, followed by records with their
+section, name, type, TTL, and data. Choose either
+.B \-\-table
+or
+.B \-\-json
+for a query.
+.TP
 .B \-\-verbose
 Write diagnostics to stderr.
 .SH EXIT STATUS
@@ -31,7 +42,9 @@ Write diagnostics to stderr.
 5 DNS/protocol failure; 6 unsupported operation; 7 permission denied.
 .SH EXAMPLES
 .nf
+ratos help dns
 ratos dns a example.com
 ratos dns ptr 1.1.1.1
-ratos dns example.com --server 1.1.1.1 --json
+ratos dns example.com \-\-table
+ratos dns example.com \-\-server 1.1.1.1 \-\-json
 .fi

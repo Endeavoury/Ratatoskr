@@ -1,0 +1,5 @@
+# Independent CLI behavior compatibility review
+
+ACTIVE ROLE: compatibility-reviewer
+
+Read AGENTS.md, the compatibility-reviewer skill, directory/handoff contracts and the scoped G12 contract. Independently review only `cli/main.c` Git blob d84837225b4deef991edf5de5aecb5552418c21c and `cli/commands/dns.c` Git blob c89c39308c4c0e0578b85ca61f95b8d0c64fb72d against Git 90d9d1031bc8092c55d6b0e38a502b88b4db5ec7. Match the implementation report under `agents/c-protocol-implementer/terminal-ui/` in this workflow. Check existing default and JSON stdout and exit codes, new argument behavior, table and help usability, and unchanged native contracts. Confirm no breaking regression for supported inputs. You authored the harness, so this assignment must make no judgment approving that harness. Reuse an isolated Linux build if needed. Sole writable paths are `.agentic/workflows/cli-terminal-usability/agents/compatibility-reviewer/cli-behavior/reviews/g12-cli-behavior.md` and its workspace `completion-report.md`. Handoff to protocol-orchestrator. Policy requests gpt-5.6-sol / medium, effective settings and usage unknown.

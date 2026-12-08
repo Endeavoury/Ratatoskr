@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,17 +11,28 @@ enum { EXIT_GENERAL = 1, EXIT_ARGUMENTS = 2, EXIT_TIMEOUT = 3,
 
 static void dns_help(FILE *stream) {
     fprintf(stream,
-        "Query DNS through the Ratatoskr native core.\n\n"
+        "Look up DNS records or reverse-resolve an IP address.\n\n"
         "Usage:\n  ratos dns [TYPE] NAME [OPTIONS]\n\n"
+        "Examples:\n"
+        "  ratos dns example.com\n"
+        "  ratos dns mx example.com --table\n"
+        "  ratos dns ptr 1.1.1.1\n\n"
         "Types:\n  a, aaaa, cname, mx, txt, ns, ptr, soa, srv, naptr, caa\n\n"
         "Options:\n"
-        "  -s, --server ADDRESS   DNS resolver (IPv4 or IPv6)\n"
+        "  -s, --server SERVER    DNS resolver hostname or IP (default: system resolver)\n"
         "      --port PORT        Resolver port (default: 53)\n"
         "      --timeout MS       Timeout per transport (default: 5000)\n"
-        "      --json             Stable JSON output\n"
+        "      --table            Show record sections, names, types and TTLs\n"
+        "      --json             Write structured JSON\n"
         "      --verbose          Diagnostics on stderr\n"
         "  -h, --help             Show this help\n\n"
-        "With no TYPE, A is used; an IP address is detected as PTR.\n");
+        "With no type specified, names use A and IP addresses use PTR.\n"
+        "Choose one output format: --table or --json.\n");
+}
+
+static int argument_error(const char *message) {
+    fprintf(stderr, "ratos dns: %s\nRun 'ratos dns --help' for usage.\n", message);
+    return EXIT_ARGUMENTS;
 }
 
 static int parse_type(const char *value, ratos_dns_type *type) {
@@ -50,6 +62,7 @@ static int appears_ip(const char *value) {
 static int parse_u32(const char *value, uint32_t minimum, uint32_t maximum, uint32_t *output) {
     char *end = NULL;
     unsigned long parsed;
+    if (strchr(value, '-') != NULL) return 0;
     errno = 0; parsed = strtoul(value, &end, 10);
     if (errno != 0 || end == value || *end != '\0' || parsed < minimum || parsed > maximum) return 0;
     *output = (uint32_t)parsed; return 1;
@@ -76,6 +89,35 @@ static const char *section_name(ratos_dns_section section) {
     switch (section) { case RATOS_DNS_SECTION_ANSWER: return "answer";
     case RATOS_DNS_SECTION_AUTHORITY: return "authority";
     case RATOS_DNS_SECTION_ADDITIONAL: return "additional"; default: return "unknown"; }
+}
+
+static void print_table(const ratos_dns_result *result) {
+    size_t count = ratos_dns_result_count(result);
+    size_t i, name_width = sizeof("NAME") - 1u;
+    uint8_t rcode = ratos_dns_result_rcode(result);
+
+    printf("Query type  %s\nResolver    %s\nStatus      %s (%u)\n\n",
+        ratos_dns_type_string(ratos_dns_result_query_type(result)),
+        ratos_dns_result_server(result), ratos_dns_rcode_string(rcode), (unsigned)rcode);
+    if (count == 0u) {
+        puts("No records returned.");
+        return;
+    }
+
+    for (i = 0u; i < count; ++i) {
+        const ratos_dns_record *record = ratos_dns_result_record(result, i);
+        size_t length = strlen(ratos_dns_record_name(record));
+        if (length > name_width) name_width = length;
+    }
+
+    printf("%-10s  %-7s  %10s  %-*s  %s\n", "SECTION", "TYPE", "TTL", (int)name_width, "NAME", "DATA");
+    for (i = 0u; i < count; ++i) {
+        const ratos_dns_record *record = ratos_dns_result_record(result, i);
+        printf("%-10s  %-7s  %10" PRIu32 "  %-*s  %s\n",
+            section_name(ratos_dns_record_section(record)),
+            ratos_dns_type_string(ratos_dns_record_type_code(record)), ratos_dns_record_ttl(record),
+            (int)name_width, ratos_dns_record_name(record), ratos_dns_record_text(record));
+    }
 }
 
 static void print_json(const ratos_dns_result *result, const char *input_name) {
@@ -154,32 +196,45 @@ int ratos_cli_dns(int argc, char **argv) {
     ratos_dns_result *result = NULL;
     ratos_context *ctx;
     const char *name = NULL;
-    int json = 0, verbose = 0, explicit_type = 0, i;
+    int json = 0, table = 0, verbose = 0, explicit_type = 0, i;
+    uint8_t rcode;
     ratos_error error;
     ratos_dns_query_options_init(&options);
     for (i = 0; i < argc; ++i) {
         if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) { dns_help(stdout); return 0; }
         if (strcmp(argv[i], "--json") == 0) { json = 1; continue; }
+        if (strcmp(argv[i], "--table") == 0) { table = 1; continue; }
         if (strcmp(argv[i], "--verbose") == 0) { verbose = 1; continue; }
         if (strcmp(argv[i], "--server") == 0 || strcmp(argv[i], "-s") == 0) {
-            if (++i >= argc) { fputs("ratos dns: --server requires an address\n", stderr); return EXIT_ARGUMENTS; }
+            if (++i >= argc || argv[i][0] == '-') {
+                return argument_error("--server requires a resolver hostname or IP address");
+            }
             options.server = argv[i]; continue;
         }
         if (strcmp(argv[i], "--port") == 0) {
             uint32_t port;
-            if (++i >= argc || !parse_u32(argv[i], 1u, 65535u, &port)) { fputs("ratos dns: invalid port\n", stderr); return EXIT_ARGUMENTS; }
+            if (++i >= argc || !parse_u32(argv[i], 1u, 65535u, &port)) {
+                return argument_error("--port requires a number from 1 to 65535");
+            }
             options.port = (uint16_t)port; continue;
         }
         if (strcmp(argv[i], "--timeout") == 0) {
-            if (++i >= argc || !parse_u32(argv[i], 1u, UINT32_MAX, &options.timeout_ms)) { fputs("ratos dns: invalid timeout\n", stderr); return EXIT_ARGUMENTS; }
+            if (++i >= argc || !parse_u32(argv[i], 1u, UINT32_MAX, &options.timeout_ms)) {
+                return argument_error("--timeout requires a number from 1 to 4294967295 milliseconds");
+            }
             continue;
         }
-        if (argv[i][0] == '-') { fprintf(stderr, "ratos dns: unknown option '%s'\n", argv[i]); return EXIT_ARGUMENTS; }
-        if (name == NULL && parse_type(argv[i], &options.type)) { explicit_type = 1; continue; }
+        if (argv[i][0] == '-') {
+            fprintf(stderr, "ratos dns: unknown option '%s'\nRun 'ratos dns --help' for usage.\n", argv[i]);
+            return EXIT_ARGUMENTS;
+        }
+        if (name == NULL && !explicit_type && parse_type(argv[i], &options.type)) { explicit_type = 1; continue; }
         if (name == NULL) { name = argv[i]; continue; }
-        fprintf(stderr, "ratos dns: unexpected argument '%s'\n", argv[i]); return EXIT_ARGUMENTS;
+        fprintf(stderr, "ratos dns: unexpected argument '%s'\nRun 'ratos dns --help' for usage.\n", argv[i]);
+        return EXIT_ARGUMENTS;
     }
-    if (name == NULL) { dns_help(stderr); return EXIT_ARGUMENTS; }
+    if (table && json) return argument_error("choose either --table or --json");
+    if (name == NULL || name[0] == '\0') return argument_error("provide a hostname or IP address to look up");
     if (!explicit_type && appears_ip(name)) options.type = RATOS_DNS_PTR;
     ctx = ratos_context_create();
     if (ctx == NULL) { fputs("ratos dns: out of memory\n", stderr); return EXIT_GENERAL; }
@@ -190,7 +245,9 @@ int ratos_cli_dns(int argc, char **argv) {
         fprintf(stderr, "ratos dns: %s%s%s\n", ratos_error_string(error), ratos_context_error(ctx)[0] ? ": " : "", ratos_context_error(ctx));
         ratos_context_destroy(ctx); return map_error(error);
     }
+    rcode = ratos_dns_result_rcode(result);
     if (json) print_json(result, name);
+    else if (table) print_table(result);
     else {
         size_t index;
         for (index = 0u; index < ratos_dns_result_count(result); ++index) {
@@ -199,7 +256,9 @@ int ratos_cli_dns(int argc, char **argv) {
         }
     }
     if (verbose) fprintf(stderr, "ratos: response %s with %zu record(s)\n",
-        ratos_dns_rcode_string(ratos_dns_result_rcode(result)), ratos_dns_result_count(result));
-    i = ratos_dns_result_rcode(result) == 0u ? 0 : EXIT_DNS;
+        ratos_dns_rcode_string(rcode), ratos_dns_result_count(result));
+    else if (rcode != 0u && !json && !table) fprintf(stderr, "ratos dns: resolver returned %s (rcode %u)\n",
+        ratos_dns_rcode_string(rcode), (unsigned)rcode);
+    i = rcode == 0u ? 0 : EXIT_DNS;
     ratos_dns_result_destroy(result); ratos_context_destroy(ctx); return i;
 }

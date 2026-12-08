@@ -70,13 +70,20 @@ explicit `ratos dns ptr` form is preferred in scripts.
 ## CLI output and exits
 
 For example, `ratos dns a example.com --server 1.1.1.1` performs the blocking A query
-and prints one address per line on success.
+and prints one address per line on success. Run `ratos help dns` for options and
+examples.
 
-Plain output prints one answer RDATA value per line. JSON has stable top-level
-`protocol`, `query`, and `response` objects. Every record includes `type`, `typeCode`,
-`name`, `ttl`, `section`, and typed fields such as `address`, `exchange`, `strings`, or
-`target` (unknown types use `data`). Additive JSON fields
-may appear in minor versions; existing fields will not silently change meaning.
+Plain output prints one answer RDATA value per line to stdout. DNS response failures
+are explained on stderr in plain mode.
+
+Use `ratos dns a example.com --table` to see the query type, resolver, and DNS
+response code, followed by records with their section, name, type, TTL, and data.
+Choose either `--table` or `--json` for a query.
+
+JSON has stable top-level `protocol`, `query`, and `response` objects. Every record
+includes `type`, `typeCode`, `name`, `ttl`, `section`, and typed fields such as
+`address`, `exchange`, `strings`, or `target` (unknown types use `data`). Additive JSON
+fields may appear in minor versions; existing fields will not silently change meaning.
 For reverse lookups, `query.name` is the user's IP input and `query.wireName` contains
 the generated `in-addr.arpa` or `ip6.arpa` name.
 

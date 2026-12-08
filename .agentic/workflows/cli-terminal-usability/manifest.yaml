@@ -1,0 +1,22 @@
+schema_version: 1
+template: false
+artifact_id: cli-terminal-usability-manifest
+workflow_id: cli-terminal-usability
+owner_role: protocol-orchestrator
+status: COMPLETE
+revision: 90d9d1031bc8092c55d6b0e38a502b88b4db5ec7
+source_artifacts:
+  - .agentic/workflows/cli-terminal-usability/request.md
+  - .agentic/workflows/native-cli-repair/workflow-state.yaml
+component:
+  kind: component
+  id: ratos-cli
+scope:
+  included: [CLI help, CLI diagnostics, optional DNS table, loopback CLI verification, CLI documentation]
+  excluded: [protocol implementation, public C ABI, bindings, shell configuration, publishing]
+paths:
+  adapter: [cli/main.c, cli/commands/dns.c]
+  tests: [tests/integration/dns_fixture_test.py]
+  docs: [README.md, docs/dns.md, docs/man/ratos.1]
+limitations:
+  - Runtime verification uses Linux.

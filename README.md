@@ -55,6 +55,7 @@ ratos dns example.com
 Add the `export` line to your Bash startup file to keep the path in future sessions.
 
 ```sh
+ratos help dns
 ratos dns example.com
 ratos dns a example.com
 ratos dns aaaa example.com
@@ -63,12 +64,15 @@ ratos dns ptr 1.1.1.1
 ratos dns ptr 2001:4860:4860::8888
 ratos dns example.com --server 1.1.1.1
 ratos dns example.com --timeout 3000
+ratos dns example.com --table
 ratos dns example.com --json
 ```
 
-Human output writes only answer data to stdout. Errors and `--verbose` diagnostics go
-to stderr, so `IP="$(ratos dns a example.com | head -1)"` is safe. See
-[DNS behavior](docs/dns.md) for types, JSON, timeouts, and exit codes.
+In plain mode, stdout contains one answer value per line. Errors and `--verbose`
+diagnostics go to stderr, so `IP="$(ratos dns a example.com | head -1)"` captures
+the first answer. Use `--table` for a query summary and record details or `--json`
+for structured output. These flags are mutually exclusive. See
+[DNS behavior](docs/dns.md) for output formats, timeouts, and exit codes.
 
 ## C API
 

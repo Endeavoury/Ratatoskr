@@ -1,0 +1,354 @@
+schema_version: 1
+template: false
+workflow:
+  id: cli-terminal-usability
+  type: EXTEND_PROTOCOL
+  target:
+    kind: component
+    id: ratos-cli
+  status: COMPLETE
+  request: .agentic/workflows/cli-terminal-usability/request.md
+  manifest: .agentic/workflows/cli-terminal-usability/manifest.yaml
+  baseline_revision: 90d9d1031bc8092c55d6b0e38a502b88b4db5ec7
+  updated_at: '2026-12-08T23:16:55+00:00'
+  scope_mode: implementation
+current_stage: null
+active_role: protocol-orchestrator
+stages:
+- id: request
+  role: protocol-orchestrator
+  status: APPROVED
+  depends_on: []
+  input_artifacts: &id001 []
+  output_artifacts:
+  - path: .agentic/workflows/cli-terminal-usability/request.md
+    revision: sha256:2273c359b117348d72ddda91ec740842f916aaeff65b004e91b881cb42b8f958
+  gate: G0
+- id: test_review
+  role: protocol-test-engineer
+  status: APPROVED
+  depends_on:
+  - request
+  input_artifacts: &id002
+  - path: cli/main.c
+    revision: sha256:ee6ee6db8ea36008d2fea5816e18bad909651051329fbb97faa4171f39c1089e
+  - path: cli/commands/dns.c
+    revision: sha256:eedc542bc8a7854f54869fb704e97d9ecc69e76e5989470b28ded12ab8ae01bb
+  - path: tests/integration/dns_fixture_test.py
+    revision: sha256:d407814b9d48ecc58aa3436a1096489b6728d04652cbd22500ebbef35b2c6cb7
+  output_artifacts:
+  - path: .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output-review/reviews/g7-cli-output.md
+    revision: sha256:a4e5427b7a75202dc78638259b414b1ed05d96acc8020a403071359e6e70a7e9
+  gate: G7
+- id: documentation_review
+  role: conformance-reviewer
+  status: APPROVED
+  depends_on:
+  - request
+  input_artifacts: &id003
+  - path: cli/main.c
+    revision: sha256:ee6ee6db8ea36008d2fea5816e18bad909651051329fbb97faa4171f39c1089e
+  - path: cli/commands/dns.c
+    revision: sha256:eedc542bc8a7854f54869fb704e97d9ecc69e76e5989470b28ded12ab8ae01bb
+  - path: README.md
+    revision: sha256:01faec70ed1ad75cb7cdce2a5d036277f1b1112335e1058d42445b887bd56ce8
+  - path: docs/dns.md
+    revision: sha256:cb3d8ed0d371a860bdff3c037da0af7ef2a76ff10945e9027ac11506f6c0d6f8
+  - path: docs/man/ratos.1
+    revision: sha256:14dc003027e8f3bf9dbbb79b28c26027d3a0d47400fb39350355aa6c061af5b0
+  output_artifacts:
+  - path: .agentic/workflows/cli-terminal-usability/agents/conformance-reviewer/cli-doc-review/reviews/g13-cli-docs.md
+    revision: sha256:0b0eca15b76e36d9c935b214c040ee9f5e584db7d062bb56b732f172049a3708
+  gate: G13
+- id: compatibility
+  role: compatibility-reviewer
+  status: APPROVED
+  depends_on:
+  - documentation_review
+  input_artifacts: &id004
+  - path: cli/main.c
+    revision: sha256:ee6ee6db8ea36008d2fea5816e18bad909651051329fbb97faa4171f39c1089e
+  - path: cli/commands/dns.c
+    revision: sha256:eedc542bc8a7854f54869fb704e97d9ecc69e76e5989470b28ded12ab8ae01bb
+  output_artifacts:
+  - path: .agentic/workflows/cli-terminal-usability/agents/compatibility-reviewer/cli-behavior/reviews/g12-cli-behavior.md
+    revision: sha256:4c894a6703b2b753fbb522e2e03e4c315037e1187dff91defbc8d0c3fb73d687
+  gate: G12
+- id: final_review
+  role: final-reviewer
+  status: APPROVED
+  depends_on:
+  - test_review
+  - documentation_review
+  - compatibility
+  input_artifacts: &id005
+  - path: cli/main.c
+    revision: sha256:ee6ee6db8ea36008d2fea5816e18bad909651051329fbb97faa4171f39c1089e
+  - path: cli/commands/dns.c
+    revision: sha256:eedc542bc8a7854f54869fb704e97d9ecc69e76e5989470b28ded12ab8ae01bb
+  - path: tests/integration/dns_fixture_test.py
+    revision: sha256:d407814b9d48ecc58aa3436a1096489b6728d04652cbd22500ebbef35b2c6cb7
+  - path: README.md
+    revision: sha256:01faec70ed1ad75cb7cdce2a5d036277f1b1112335e1058d42445b887bd56ce8
+  - path: docs/dns.md
+    revision: sha256:cb3d8ed0d371a860bdff3c037da0af7ef2a76ff10945e9027ac11506f6c0d6f8
+  - path: docs/man/ratos.1
+    revision: sha256:14dc003027e8f3bf9dbbb79b28c26027d3a0d47400fb39350355aa6c061af5b0
+  output_artifacts:
+  - path: .agentic/workflows/cli-terminal-usability/agents/final-reviewer/local-cli-review/final-review.md
+    revision: sha256:d70866e2c9a9c189d29097a374c9002a43575ba5189929383dc60567c0d0d03e
+  gate: G14
+gates:
+- id: G0
+  applicable: true
+  rationale: Maintainer authorized CLI usability improvements.
+  status: APPROVED
+  record: .agentic/workflows/cli-terminal-usability/request.md
+  input_revisions: *id001
+- id: G7
+  applicable: true
+  rationale: Review the revised loopback CLI checks.
+  status: APPROVED
+  record: .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output-review/reviews/g7-cli-output.md
+  input_revisions: *id002
+- id: G13
+  applicable: true
+  rationale: Verify the changed usage documents against the CLI.
+  status: APPROVED
+  record: .agentic/workflows/cli-terminal-usability/agents/conformance-reviewer/cli-doc-review/reviews/g13-cli-docs.md
+  input_revisions: *id003
+- id: G12
+  applicable: true
+  rationale: Review compatibility for CLI argument handling and output.
+  status: APPROVED
+  record: .agentic/workflows/cli-terminal-usability/agents/compatibility-reviewer/cli-behavior/reviews/g12-cli-behavior.md
+  input_revisions: *id004
+- id: G14
+  applicable: true
+  rationale: Independently accept the local CLI updates.
+  status: APPROVED
+  record: .agentic/workflows/cli-terminal-usability/agents/final-reviewer/local-cli-review/final-review.md
+  input_revisions: *id005
+- id: G1
+  applicable: false
+  rationale: No protocol specification change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G2
+  applicable: false
+  rationale: No protocol requirements change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G3
+  applicable: false
+  rationale: No protocol model change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G4
+  applicable: false
+  rationale: No ABI design change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G5
+  applicable: false
+  rationale: Existing protocol expectations are retained.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G6
+  applicable: false
+  rationale: Presentation only through approved public ABI.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G8
+  applicable: false
+  rationale: The native implementation and parser are outside CLI-only scope.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G9
+  applicable: false
+  rationale: No native implementation or fuzz-target change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: BINDING_DESIGN
+  applicable: false
+  rationale: No binding mapping change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G10
+  applicable: false
+  rationale: No binding exposure change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G11
+  applicable: false
+  rationale: No cross-binding conformance change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+assignments:
+- id: terminal-ui
+  stage_id: compatibility
+  role: c-protocol-implementer
+  status: APPROVED
+  delegation: .agentic/workflows/cli-terminal-usability/agents/protocol-orchestrator/intake/delegations/cli.md
+  agent_id: Codex /root
+  allowed_paths:
+  - .agentic/workflows/cli-terminal-usability/agents/c-protocol-implementer/terminal-ui/implementation-report.md
+  - .agentic/workflows/cli-terminal-usability/agents/c-protocol-implementer/terminal-ui/completion-report.md
+  - cli/main.c
+  - cli/commands/dns.c
+  readonly_paths: []
+  input_artifacts:
+  - path: cli/main.c
+    revision: sha256:ee6ee6db8ea36008d2fea5816e18bad909651051329fbb97faa4171f39c1089e
+  - path: cli/commands/dns.c
+    revision: sha256:eedc542bc8a7854f54869fb704e97d9ecc69e76e5989470b28ded12ab8ae01bb
+  expected_outputs:
+  - .agentic/workflows/cli-terminal-usability/agents/c-protocol-implementer/terminal-ui/implementation-report.md
+  - .agentic/workflows/cli-terminal-usability/agents/c-protocol-implementer/terminal-ui/completion-report.md
+- id: cli-output
+  stage_id: test_review
+  role: protocol-test-engineer
+  status: APPROVED
+  delegation: .agentic/workflows/cli-terminal-usability/agents/protocol-orchestrator/intake/delegations/tests.md
+  agent_id: Codex /root/native_tests
+  allowed_paths:
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output/test-report.md
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output/completion-report.md
+  - tests/integration/dns_fixture_test.py
+  readonly_paths: []
+  input_artifacts:
+  - path: tests/integration/dns_fixture_test.py
+    revision: sha256:d407814b9d48ecc58aa3436a1096489b6728d04652cbd22500ebbef35b2c6cb7
+  expected_outputs:
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output/test-report.md
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output/completion-report.md
+- id: cli-usage
+  stage_id: documentation_review
+  role: documentation-writer
+  status: APPROVED
+  delegation: .agentic/workflows/cli-terminal-usability/agents/protocol-orchestrator/intake/delegations/docs.md
+  agent_id: Codex /root/unix_docs
+  allowed_paths:
+  - .agentic/workflows/cli-terminal-usability/agents/documentation-writer/cli-usage/documentation-report.md
+  - .agentic/workflows/cli-terminal-usability/agents/documentation-writer/cli-usage/completion-report.md
+  - README.md
+  - docs/dns.md
+  - docs/man/ratos.1
+  readonly_paths: []
+  input_artifacts:
+  - path: README.md
+    revision: sha256:01faec70ed1ad75cb7cdce2a5d036277f1b1112335e1058d42445b887bd56ce8
+  - path: docs/dns.md
+    revision: sha256:cb3d8ed0d371a860bdff3c037da0af7ef2a76ff10945e9027ac11506f6c0d6f8
+  - path: docs/man/ratos.1
+    revision: sha256:14dc003027e8f3bf9dbbb79b28c26027d3a0d47400fb39350355aa6c061af5b0
+  expected_outputs:
+  - .agentic/workflows/cli-terminal-usability/agents/documentation-writer/cli-usage/documentation-report.md
+  - .agentic/workflows/cli-terminal-usability/agents/documentation-writer/cli-usage/completion-report.md
+- id: cli-output-review
+  stage_id: test_review
+  role: protocol-test-engineer
+  status: APPROVED
+  delegation: .agentic/workflows/cli-terminal-usability/agents/protocol-orchestrator/intake/delegations/test-review.md
+  agent_id: Codex /root/unix_docs
+  allowed_paths:
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output-review/reviews/g7-cli-output.md
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output-review/completion-report.md
+  readonly_paths:
+  - tests/integration/dns_fixture_test.py
+  input_artifacts:
+  - path: tests/integration/dns_fixture_test.py
+    revision: sha256:d407814b9d48ecc58aa3436a1096489b6728d04652cbd22500ebbef35b2c6cb7
+  expected_outputs:
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output-review/reviews/g7-cli-output.md
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output-review/completion-report.md
+- id: cli-doc-review
+  stage_id: documentation_review
+  role: conformance-reviewer
+  status: APPROVED
+  delegation: .agentic/workflows/cli-terminal-usability/agents/protocol-orchestrator/intake/delegations/docs-review.md
+  agent_id: Codex /root
+  allowed_paths:
+  - .agentic/workflows/cli-terminal-usability/agents/conformance-reviewer/cli-doc-review/reviews/g13-cli-docs.md
+  - .agentic/workflows/cli-terminal-usability/agents/conformance-reviewer/cli-doc-review/completion-report.md
+  readonly_paths:
+  - README.md
+  - docs/dns.md
+  - docs/man/ratos.1
+  input_artifacts:
+  - path: README.md
+    revision: sha256:01faec70ed1ad75cb7cdce2a5d036277f1b1112335e1058d42445b887bd56ce8
+  - path: docs/dns.md
+    revision: sha256:cb3d8ed0d371a860bdff3c037da0af7ef2a76ff10945e9027ac11506f6c0d6f8
+  - path: docs/man/ratos.1
+    revision: sha256:14dc003027e8f3bf9dbbb79b28c26027d3a0d47400fb39350355aa6c061af5b0
+  expected_outputs:
+  - .agentic/workflows/cli-terminal-usability/agents/conformance-reviewer/cli-doc-review/reviews/g13-cli-docs.md
+  - .agentic/workflows/cli-terminal-usability/agents/conformance-reviewer/cli-doc-review/completion-report.md
+- id: cli-behavior
+  stage_id: compatibility
+  role: compatibility-reviewer
+  status: APPROVED
+  delegation: .agentic/workflows/cli-terminal-usability/agents/protocol-orchestrator/intake/delegations/compatibility.md
+  agent_id: Codex /root/native_tests
+  allowed_paths:
+  - .agentic/workflows/cli-terminal-usability/agents/compatibility-reviewer/cli-behavior/reviews/g12-cli-behavior.md
+  - .agentic/workflows/cli-terminal-usability/agents/compatibility-reviewer/cli-behavior/completion-report.md
+  readonly_paths:
+  - cli/main.c
+  - cli/commands/dns.c
+  input_artifacts:
+  - path: cli/main.c
+    revision: sha256:ee6ee6db8ea36008d2fea5816e18bad909651051329fbb97faa4171f39c1089e
+  - path: cli/commands/dns.c
+    revision: sha256:eedc542bc8a7854f54869fb704e97d9ecc69e76e5989470b28ded12ab8ae01bb
+  expected_outputs:
+  - .agentic/workflows/cli-terminal-usability/agents/compatibility-reviewer/cli-behavior/reviews/g12-cli-behavior.md
+  - .agentic/workflows/cli-terminal-usability/agents/compatibility-reviewer/cli-behavior/completion-report.md
+- id: local-cli-review
+  stage_id: final_review
+  role: final-reviewer
+  status: APPROVED
+  delegation: .agentic/workflows/cli-terminal-usability/agents/protocol-orchestrator/intake/delegations/final-review.md
+  agent_id: Codex /root/acceptance
+  allowed_paths:
+  - .agentic/workflows/cli-terminal-usability/agents/final-reviewer/local-cli-review/final-review.md
+  - .agentic/workflows/cli-terminal-usability/agents/final-reviewer/local-cli-review/completion-report.md
+  readonly_paths: []
+  input_artifacts: []
+  expected_outputs:
+  - .agentic/workflows/cli-terminal-usability/agents/final-reviewer/local-cli-review/final-review.md
+  - .agentic/workflows/cli-terminal-usability/agents/final-reviewer/local-cli-review/completion-report.md
+blocked_by: []
+decisions: []
+handoffs: []
+history:
+- at: '2026-12-08T23:14:25+00:00'
+  actor: protocol-orchestrator/intake
+  event: Recorded terminal candidate, build evidence and independent review assignments.
+  references:
+  - .agentic/workflows/cli-terminal-usability/request.md
+  - .agentic/workflows/cli-terminal-usability/manifest.yaml
+- at: '2026-12-08T23:15:37+00:00'
+  actor: protocol-orchestrator/intake
+  event: Recorded independent G7 and G12 approvals and dispatched scoped final review.
+  references:
+  - .agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output-review/reviews/g7-cli-output.md
+  - .agentic/workflows/cli-terminal-usability/agents/conformance-reviewer/cli-doc-review/reviews/g13-cli-docs.md
+  - .agentic/workflows/cli-terminal-usability/agents/compatibility-reviewer/cli-behavior/reviews/g12-cli-behavior.md
+- at: '2026-12-08T23:16:55+00:00'
+  actor: protocol-orchestrator/intake
+  event: Closed local CLI usability work after independent acceptance.
+  references:
+  - .agentic/workflows/cli-terminal-usability/agents/final-reviewer/local-cli-review/final-review.md

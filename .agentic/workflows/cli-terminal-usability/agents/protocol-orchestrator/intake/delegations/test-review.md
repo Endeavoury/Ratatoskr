@@ -1,0 +1,5 @@
+# Independent CLI fixture review
+
+ACTIVE ROLE: protocol-test-engineer
+
+Read AGENTS.md, the protocol-test-engineer skill, directory/handoff contracts and the scoped G7 contract. Independently review `tests/integration/dns_fixture_test.py` at Git blob 457fe3728b0269321bcff9432af7d0ca2eaeacf4 and its author report under `agents/protocol-test-engineer/cli-output/` in this workflow. Confirm the original UDP/TCP success case remains checked and new checks protect stdout, table records and CLI diagnostics. Run the existing CTest suite independently against the current source, including cli/commands/dns.c blob c89c39308c4c0e0578b85ca61f95b8d0c64fb72d. Use a separate build directory under `build/`. The sole writable paths are evidence under `.agentic/workflows/cli-terminal-usability/agents/protocol-test-engineer/cli-output-review/`. Write `reviews/g7-cli-output.md` and `completion-report.md`. Scope is the fixture. The earlier documentation assignment is not reviewed here. Handoff to the orchestrator. Policy requests gpt-5.6-terra / medium, effective settings and usage unknown.
