@@ -1,0 +1,312 @@
+schema_version: 1
+template: false
+workflow:
+  id: native-cli-repair
+  type: EXTEND_PROTOCOL
+  target:
+    kind: component
+    id: native-cli
+  status: COMPLETE
+  request: .agentic/workflows/native-cli-repair/request.md
+  manifest: .agentic/workflows/native-cli-repair/manifest.yaml
+  baseline_revision: 525512ecea2226bf729337ee04b2ea9e54fd245f
+  updated_at: '2026-12-08T22:42:42+00:00'
+  scope_mode: implementation
+current_stage: null
+active_role: protocol-orchestrator
+stages:
+- id: request
+  role: protocol-orchestrator
+  status: APPROVED
+  depends_on: []
+  input_artifacts: &id001 []
+  output_artifacts:
+  - path: .agentic/workflows/native-cli-repair/request.md
+    revision: sha256:3b25bcc69d107000fa08861137b25ac3ca3f7c84469130db50710bf615e76a11
+  gate: G0
+- id: test_review
+  role: protocol-test-engineer
+  status: APPROVED
+  depends_on:
+  - request
+  input_artifacts: &id002
+  - path: tests/CMakeLists.txt
+    revision: sha256:b28c60b72c8bcc07125f0f2e476aa4e275e0a49fa953df4ea4b539101fea0e2e
+  output_artifacts:
+  - path: .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/harness-review/reviews/g7-test-registration.md
+    revision: sha256:cdeff47c8dbc93d2b1c82c900321fdcd1b0ee378c224e64cce22c64a71616208
+  gate: G7
+- id: documentation_review
+  role: conformance-reviewer
+  status: APPROVED
+  depends_on:
+  - request
+  input_artifacts: &id003
+  - path: README.md
+    revision: git-blob:2f2e695fce4b1be7822240b5f2e3d02dd203c6f5
+  - path: cli/CMakeLists.txt
+    revision: git-blob:c5c3e296ef96d2676cb0ee7db2a719f4a0399c7f
+  output_artifacts:
+  - path: .agentic/workflows/native-cli-repair/agents/conformance-reviewer/bash-doc-review/reviews/g13-bash-doc.md
+    revision: sha256:0a09805e78008c765d6a4930bf2699efaa0db560d3e87852cae668223d159b18
+  gate: G13
+- id: compatibility
+  role: compatibility-reviewer
+  status: APPROVED
+  depends_on:
+  - documentation_review
+  input_artifacts: &id004
+  - path: cli/CMakeLists.txt
+    revision: git-blob:c5c3e296ef96d2676cb0ee7db2a719f4a0399c7f
+  output_artifacts:
+  - path: .agentic/workflows/native-cli-repair/agents/compatibility-reviewer/cli-install-review/reviews/g12-cli-install.md
+    revision: sha256:4b7898d2e493b17030256d0c35c9a050443986e44cca1e0501429cfaf8de1894
+  gate: G12
+- id: final_review
+  role: final-reviewer
+  status: APPROVED
+  depends_on:
+  - test_review
+  - documentation_review
+  - compatibility
+  input_artifacts: &id005
+  - path: cli/CMakeLists.txt
+    revision: git-blob:c5c3e296ef96d2676cb0ee7db2a719f4a0399c7f
+  - path: tests/CMakeLists.txt
+    revision: sha256:b28c60b72c8bcc07125f0f2e476aa4e275e0a49fa953df4ea4b539101fea0e2e
+  - path: README.md
+    revision: git-blob:2f2e695fce4b1be7822240b5f2e3d02dd203c6f5
+  output_artifacts:
+  - path: .agentic/workflows/native-cli-repair/agents/final-reviewer/local-product-review/final-review.md
+    revision: sha256:0fa97a5f5a2fe046a6851d54309005c80efe11391e651a962706f2a5307b6d70
+  gate: G14
+gates:
+- id: G0
+  applicable: true
+  rationale: Maintainer authorized scoped product maintenance.
+  status: APPROVED
+  record: .agentic/workflows/native-cli-repair/request.md
+  input_revisions: *id001
+- id: G7
+  applicable: true
+  rationale: Independent harness verification for active Release assertions and CTest
+    registration.
+  status: APPROVED
+  record: .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/harness-review/reviews/g7-test-registration.md
+  input_revisions: *id002
+- id: G13
+  applicable: true
+  rationale: README Bash usage is within scope.
+  status: APPROVED
+  record: .agentic/workflows/native-cli-repair/agents/conformance-reviewer/bash-doc-review/reviews/g13-bash-doc.md
+  input_revisions: *id003
+- id: G12
+  applicable: true
+  rationale: A new install-time library lookup changes the native CLI artifact.
+  status: APPROVED
+  record: .agentic/workflows/native-cli-repair/agents/compatibility-reviewer/cli-install-review/reviews/g12-cli-install.md
+  input_revisions: *id004
+- id: G14
+  applicable: true
+  rationale: Independent acceptance of the local test and CLI repair.
+  status: APPROVED
+  record: .agentic/workflows/native-cli-repair/agents/final-reviewer/local-product-review/final-review.md
+  input_revisions: *id005
+- id: G1
+  applicable: false
+  rationale: No new specification discovery.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G2
+  applicable: false
+  rationale: No protocol requirements change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G3
+  applicable: false
+  rationale: No semantic model change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G4
+  applicable: false
+  rationale: No ABI design change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G5
+  applicable: false
+  rationale: Existing test cases and expectations remain the same.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G6
+  applicable: false
+  rationale: The source change is limited to install-time CLI linkage.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G8
+  applicable: false
+  rationale: The native implementation and parser are outside this maintenance scope.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G9
+  applicable: false
+  rationale: The earlier native DNS fuzzing stage is outside this maintenance scope.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: BINDING_DESIGN
+  applicable: false
+  rationale: No binding mapping change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G10
+  applicable: false
+  rationale: No binding exposure change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G11
+  applicable: false
+  rationale: No cross-binding conformance change.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+assignments:
+- id: native-tests
+  stage_id: test_review
+  role: protocol-test-engineer
+  status: APPROVED
+  delegation: .agentic/workflows/native-cli-repair/agents/protocol-orchestrator/intake/delegations/tests.md
+  agent_id: Codex /root/native_tests
+  allowed_paths:
+  - .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/native-tests/test-report.md
+  - .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/native-tests/completion-report.md
+  - tests/CMakeLists.txt
+  readonly_paths: []
+  input_artifacts:
+  - path: tests/CMakeLists.txt
+    revision: sha256:b28c60b72c8bcc07125f0f2e476aa4e275e0a49fa953df4ea4b539101fea0e2e
+  expected_outputs:
+  - .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/native-tests/test-report.md
+  - .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/native-tests/completion-report.md
+- id: unix-install
+  stage_id: compatibility
+  role: c-protocol-implementer
+  status: APPROVED
+  delegation: .agentic/workflows/native-cli-repair/agents/protocol-orchestrator/intake/delegations/cli.md
+  agent_id: Codex /root
+  allowed_paths:
+  - .agentic/workflows/native-cli-repair/agents/c-protocol-implementer/unix-install/implementation-report.md
+  - .agentic/workflows/native-cli-repair/agents/c-protocol-implementer/unix-install/completion-report.md
+  - cli/CMakeLists.txt
+  readonly_paths: []
+  input_artifacts:
+  - path: cli/CMakeLists.txt
+    revision: git-blob:c5c3e296ef96d2676cb0ee7db2a719f4a0399c7f
+  expected_outputs:
+  - .agentic/workflows/native-cli-repair/agents/c-protocol-implementer/unix-install/implementation-report.md
+  - .agentic/workflows/native-cli-repair/agents/c-protocol-implementer/unix-install/completion-report.md
+- id: unix-install-docs
+  stage_id: documentation_review
+  role: documentation-writer
+  status: APPROVED
+  delegation: .agentic/workflows/native-cli-repair/agents/protocol-orchestrator/intake/delegations/docs.md
+  agent_id: Codex /root/unix_docs
+  allowed_paths:
+  - .agentic/workflows/native-cli-repair/agents/documentation-writer/unix-install/documentation-report.md
+  - .agentic/workflows/native-cli-repair/agents/documentation-writer/unix-install/completion-report.md
+  - README.md
+  readonly_paths: []
+  input_artifacts:
+  - path: README.md
+    revision: git-blob:2f2e695fce4b1be7822240b5f2e3d02dd203c6f5
+  expected_outputs:
+  - .agentic/workflows/native-cli-repair/agents/documentation-writer/unix-install/documentation-report.md
+  - .agentic/workflows/native-cli-repair/agents/documentation-writer/unix-install/completion-report.md
+- id: harness-review
+  stage_id: test_review
+  role: protocol-test-engineer
+  status: APPROVED
+  delegation: .agentic/workflows/native-cli-repair/agents/protocol-orchestrator/intake/delegations/test-review.md
+  agent_id: Codex /root/unix_docs
+  allowed_paths:
+  - .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/harness-review/reviews/g7-test-registration.md
+  - .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/harness-review/completion-report.md
+  readonly_paths:
+  - tests/CMakeLists.txt
+  input_artifacts:
+  - path: tests/CMakeLists.txt
+    revision: sha256:b28c60b72c8bcc07125f0f2e476aa4e275e0a49fa953df4ea4b539101fea0e2e
+  expected_outputs:
+  - .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/harness-review/reviews/g7-test-registration.md
+  - .agentic/workflows/native-cli-repair/agents/protocol-test-engineer/harness-review/completion-report.md
+- id: bash-doc-review
+  stage_id: documentation_review
+  role: conformance-reviewer
+  status: APPROVED
+  delegation: .agentic/workflows/native-cli-repair/agents/protocol-orchestrator/intake/delegations/docs-review.md
+  agent_id: Codex /root
+  allowed_paths:
+  - .agentic/workflows/native-cli-repair/agents/conformance-reviewer/bash-doc-review/reviews/g13-bash-doc.md
+  - .agentic/workflows/native-cli-repair/agents/conformance-reviewer/bash-doc-review/completion-report.md
+  readonly_paths:
+  - README.md
+  input_artifacts:
+  - path: README.md
+    revision: git-blob:2f2e695fce4b1be7822240b5f2e3d02dd203c6f5
+  expected_outputs:
+  - .agentic/workflows/native-cli-repair/agents/conformance-reviewer/bash-doc-review/reviews/g13-bash-doc.md
+  - .agentic/workflows/native-cli-repair/agents/conformance-reviewer/bash-doc-review/completion-report.md
+- id: cli-install-review
+  stage_id: compatibility
+  role: compatibility-reviewer
+  status: APPROVED
+  delegation: .agentic/workflows/native-cli-repair/agents/protocol-orchestrator/intake/delegations/compatibility.md
+  agent_id: Codex /root/native_tests
+  allowed_paths:
+  - .agentic/workflows/native-cli-repair/agents/compatibility-reviewer/cli-install-review/reviews/g12-cli-install.md
+  - .agentic/workflows/native-cli-repair/agents/compatibility-reviewer/cli-install-review/completion-report.md
+  readonly_paths:
+  - cli/CMakeLists.txt
+  input_artifacts:
+  - path: cli/CMakeLists.txt
+    revision: git-blob:c5c3e296ef96d2676cb0ee7db2a719f4a0399c7f
+  expected_outputs:
+  - .agentic/workflows/native-cli-repair/agents/compatibility-reviewer/cli-install-review/reviews/g12-cli-install.md
+  - .agentic/workflows/native-cli-repair/agents/compatibility-reviewer/cli-install-review/completion-report.md
+- id: local-product-review
+  stage_id: final_review
+  role: final-reviewer
+  status: APPROVED
+  delegation: .agentic/workflows/native-cli-repair/agents/protocol-orchestrator/intake/delegations/final-review.md
+  agent_id: Codex /root/acceptance
+  allowed_paths:
+  - .agentic/workflows/native-cli-repair/agents/final-reviewer/local-product-review/final-review.md
+  - .agentic/workflows/native-cli-repair/agents/final-reviewer/local-product-review/completion-report.md
+  readonly_paths: []
+  input_artifacts: []
+  expected_outputs:
+  - .agentic/workflows/native-cli-repair/agents/final-reviewer/local-product-review/final-review.md
+  - .agentic/workflows/native-cli-repair/agents/final-reviewer/local-product-review/completion-report.md
+blocked_by: []
+decisions: []
+handoffs: []
+history:
+- at: '2026-12-08T22:41:22+00:00'
+  actor: protocol-orchestrator/intake
+  event: Recorded scoped maintenance evidence for independent local acceptance.
+  references:
+  - .agentic/workflows/native-cli-repair/request.md
+  - .agentic/workflows/native-cli-repair/manifest.yaml
+- at: '2026-12-08T22:42:42+00:00'
+  actor: protocol-orchestrator/intake
+  event: Closed the local native test and install repair after independent acceptance.
+  references:
+  - .agentic/workflows/native-cli-repair/agents/final-reviewer/local-product-review/final-review.md

@@ -1,0 +1,7 @@
+# Independent CLI installation compatibility review
+
+ACTIVE ROLE: compatibility-reviewer
+
+Read AGENTS.md, `.hermes/skills/compatibility-reviewer/SKILL.md`, the shared directory and handoff contracts, and the G12 gate. The source scope is `cli/CMakeLists.txt` (baseline 525512ecea2226bf729337ee04b2ea9e54fd245f, candidate Git blob 0765beeb79a3eb535a9d4d1518fb4040d374432c), existing install configuration, and the candidate's installation evidence in `.agentic/workflows/native-cli-repair/agents/c-protocol-implementer/unix-install/implementation-report.md`. This is a separate assignment from test harness authorship. Confirm relative custom-prefix installs work, and assess Windows, macOS, static-only, public ABI, and CLI behavior implications. Scope covers only the installation change. The working directory is `/mnt/development/Codex/Ratatoskr`. Write `reviews/g12-cli-install.md` and your completion record only under `.agentic/workflows/native-cli-repair/agents/compatibility-reviewer/cli-install-review/`. Return precise findings/limitations and approved or changes-requested disposition to the orchestrator. No further delegation. Requested gpt-5.6-sol / medium. Effective inherited Codex settings and usage unknown.
+
+The review revision is now Git blob `c5c3e296ef96d2676cb0ee7db2a719f4a0399c7f`. The update appends the default relative entry to any configured install RPATH. Verify the corrected behavior before disposition.

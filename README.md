@@ -43,6 +43,17 @@ and CMake target metadata. The native core has no .NET dependency.
 
 ## CLI
 
+After building into `build/`, install to your home directory and add its `bin`
+directory to your Bash `PATH`.
+
+```bash
+cmake --install build --prefix "$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+ratos dns example.com
+```
+
+Add the `export` line to your Bash startup file to keep the path in future sessions.
+
 ```sh
 ratos dns example.com
 ratos dns a example.com

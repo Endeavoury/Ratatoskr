@@ -1,0 +1,23 @@
+schema_version: 1
+template: false
+artifact_id: native-cli-repair-manifest
+workflow_id: native-cli-repair
+owner_role: protocol-orchestrator
+status: COMPLETE
+revision: 525512ecea2226bf729337ee04b2ea9e54fd245f
+source_artifacts:
+  - .agentic/workflows/native-cli-repair/request.md
+  - .agentic/workflows/dns-implementation-20260913/workflow-state.yaml
+component:
+  kind: component
+  id: native-cli
+scope:
+  included: [CMake test registration, Unix CLI installation, Bash usage example]
+  excluded: [protocol changes, ABI changes, binding changes, publishing]
+  intended_bindings: []
+paths:
+  tests: tests/CMakeLists.txt
+  install: cli/CMakeLists.txt
+  documentation: README.md
+limitations:
+  - Linux execution only.
