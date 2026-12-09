@@ -73,7 +73,14 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Test host build
         if: matrix.test
-        run: ctest --test-dir build -C Release --output-on-failure
+        shell: bash
+        run: |
+          if ! ctest --test-dir build -C Release --output-on-failure 2>&1 | tee runner-diagnostic.log; then
+            tail -n 26 runner-diagnostic.log | while IFS= read -r line; do
+              echo "::error::${line//%/%25}"
+            done
+            exit 1
+          fi
       - name: Stage NuGet native asset
         shell: bash
         env:
