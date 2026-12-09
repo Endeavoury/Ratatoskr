@@ -3,7 +3,6 @@ name: Ratatoskr release artifacts
 on:
   push:
     tags: ["v*"]
-    branches: [ci/github-actions-repair]
   workflow_dispatch:
     inputs:
       version:
