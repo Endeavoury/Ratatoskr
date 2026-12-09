@@ -29,7 +29,7 @@ and inspect exported symbols. Update `CHANGELOG.md`, the C product-version macro
 CMake project version, Python `_version.py`, man page, and Arch `pkgver` together.
 Increment ABI version and the shared-library major only for binary-incompatible changes.
 
-The workflow packs `Ratatoskr`, the dependency-based `Endeavoury.DNS.Client`
+The workflow packs `Endeavoury.Ratatoskr`, the dependency-based `Endeavoury.DNS.Client`
 compatibility package, `io.github.endeavoury:ratatoskr`, and `ratatoskr-sdk`. It uploads
 all artifacts to GitHub. Publishing to NuGet or Maven Central remains an explicit
 maintainer action until signing and registry policies are configured for the repository.

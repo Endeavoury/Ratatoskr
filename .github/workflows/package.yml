@@ -208,7 +208,7 @@ jobs:
         run: |
           mkdir -p artifacts/ecosystems
           npm ci --prefix bindings/node
-          npm pack --prefix bindings/node --pack-destination "$PWD/artifacts/ecosystems"
+          (cd bindings/node && npm pack --pack-destination "$GITHUB_WORKSPACE/artifacts/ecosystems")
           cargo package --manifest-path bindings/rust/Cargo.toml --locked --allow-dirty
           cp bindings/rust/target/package/*.crate artifacts/ecosystems/
           (cd bindings/ruby && gem build ratatoskr.gemspec --output "../../artifacts/ecosystems/ratatoskr-sdk-$RELEASE_VERSION.gem")

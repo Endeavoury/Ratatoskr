@@ -1,3 +1,7 @@
+#if defined(_WIN32) && !defined(_CRT_RAND_S)
+#define _CRT_RAND_S
+#endif
+
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>

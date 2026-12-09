@@ -1,0 +1,24 @@
+schema_version: 1
+template: false
+artifact_id: github-actions-repair-manifest
+workflow_id: github-actions-repair
+owner_role: protocol-orchestrator
+status: COMPLETE
+revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+component:
+  id: github-actions
+  kind: build-and-release
+scope:
+  included:
+    - Windows native build and existing test jobs
+    - Release asset assembly for the existing runtime matrix
+  excluded:
+    - Product version or protocol changes
+    - Release tags and registry publication
+source_artifacts:
+  - path: .github/workflows/ci.yml
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  - path: .github/workflows/package.yml
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  - path: docs/publishing.md
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93

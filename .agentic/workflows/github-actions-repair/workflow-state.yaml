@@ -1,0 +1,551 @@
+schema_version: 1
+template: false
+workflow:
+  id: github-actions-repair
+  type: EXTEND_PROTOCOL
+  target:
+    kind: component
+    id: github-actions
+  status: COMPLETE
+  request: .agentic/workflows/github-actions-repair/request.md
+  manifest: .agentic/workflows/github-actions-repair/manifest.yaml
+  baseline_revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  updated_at: '2026-12-09T20:57:47+00:00'
+  scope_mode: implementation
+current_stage: null
+active_role: protocol-orchestrator
+stages:
+- id: request
+  role: protocol-orchestrator
+  status: APPROVED
+  depends_on: []
+  input_artifacts: []
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/request.md
+    revision: sha256:7de00d6dbebcf4155a7560995701826e659066c4c9644fd9c1dae449bb491e51
+  - path: .agentic/workflows/github-actions-repair/manifest.yaml
+    revision: sha256:c14985b173b1e979734480052e24671c36d9cd5b7c515200cf04605102b6b061
+  gate: G0
+- id: windows_build
+  role: c-protocol-implementer
+  status: COMPLETE
+  depends_on:
+  - request
+  input_artifacts:
+  - path: src/CMakeLists.txt
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  - path: src/protocols/dns/dns_client.c
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/c-protocol-implementer/windows-build/implementation-report.md
+    revision: sha256:c73a754bf59264924621cc20e8a1512ecef681fe252f98a98096a84bcf7ff770
+  - path: .agentic/workflows/github-actions-repair/agents/c-protocol-implementer/windows-build/completion-report.md
+    revision: sha256:5855a127cd45b2f89413b5a9d5b4250a6f83d693467a9e348d85fbe88bc7b332
+  gate: null
+- id: release_packages
+  role: binding-implementer
+  status: COMPLETE
+  depends_on:
+  - request
+  input_artifacts:
+  - path: .github/workflows/package.yml
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/binding-implementer/release-packages/binding-report.md
+    revision: sha256:96f0132a99489729b86955d06467d61cae5e0aa3d79ea05c72fa70b155fd1dea
+  - path: .agentic/workflows/github-actions-repair/agents/binding-implementer/release-packages/completion-report.md
+    revision: sha256:3000a4859a2c0cb290e71005bb8808afe7de963371b7fe3ee73fa1db9a64d3f6
+  gate: null
+- id: native_review
+  role: protocol-test-engineer
+  status: APPROVED
+  depends_on:
+  - windows_build
+  input_artifacts: &id009
+  - path: src/CMakeLists.txt
+    revision: sha256:0f599077abe54815c3ef8f0c55405199dfc42092cca347fd0319c0920aeb80e7
+  - path: src/protocols/dns/dns_client.c
+    revision: sha256:c6ac02c5dd193c60e4e76b28b9f93595dda3047546ea465a636a1449e3d2e9ec
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/test-report.md
+    revision: sha256:4bfe8c851e50115e5144a5ad9038cbf56710d2d9cd5254e44cbea793f68d8806
+  - path: .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/reviews/g7.md
+    revision: sha256:b12bb70b10d88a595889831c1f011777b6bb799504a155a25109f7774be0d761
+  - path: .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/completion-report.md
+    revision: sha256:afb0c830aabb9666f02b3cc38b706d4ca07f572219ee4dd6d8dfa0ccd11b44b9
+  gate: G7
+- id: dotnet_ci
+  role: binding-implementer
+  status: COMPLETE
+  depends_on:
+  - native_review
+  input_artifacts: &id012
+  - path: .github/workflows/ci.yml
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-ci/binding-report.md
+    revision: sha256:72d8cf252af96061844bbd6a158a844e6d660e666cf123ca3a26c66ef12a454d
+  - path: .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-ci/completion-report.md
+    revision: sha256:d375840ef74c18462084db4f283dd6bafbfb373d14b4439ec3b375a7e36339ea
+  gate: null
+- id: compatibility
+  role: compatibility-reviewer
+  status: APPROVED
+  depends_on:
+  - windows_build
+  - release_packages
+  - dotnet_ci
+  - dotnet_identity
+  - dart_release
+  input_artifacts: &id010
+  - &id001
+    path: src/CMakeLists.txt
+    revision: sha256:0f599077abe54815c3ef8f0c55405199dfc42092cca347fd0319c0920aeb80e7
+  - &id002
+    path: src/protocols/dns/dns_client.c
+    revision: sha256:c6ac02c5dd193c60e4e76b28b9f93595dda3047546ea465a636a1449e3d2e9ec
+  - &id003
+    path: .github/workflows/package.yml
+    revision: sha256:0020a89776d29c68ac6c52e21f59229adb77f8800cfa5c1ccc33654ff934f81a
+  - &id004
+    path: .github/workflows/ci.yml
+    revision: sha256:27f9fe76501882a184e346e8b7258b24c9bebceb9a40618874d40d1e832bd104
+  - &id005
+    path: bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj
+    revision: sha256:3c68b7cd26ed07d833defb1db75a14452fe331b62a40e87d4bbc78f053724d39
+  - &id006
+    path: docs/publishing.md
+    revision: sha256:ebe965afe0f340d2c09e1935a0c67ef3f0f82b1eb975a2be4e090588827576a9
+  - &id007
+    path: bindings/dart/CHANGELOG.md
+    revision: sha256:cd19211c3b6db6f5921346c0f3853763812c3c6510a18c0e5a1fd85fab514403
+  - &id008
+    path: bindings/dart/LICENSE
+    revision: sha256:f627dfd94a923b7244551639d294747844209b583d4da79ddd7dc2f1f65edc4b
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/compatibility-report.md
+    revision: sha256:c5fe83b84f5f95df8864cec35c728dd3c835cfdfeaa8420f024d7c52fb15de43
+  - path: .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/reviews/g12.md
+    revision: sha256:12752f18e794c2b84d12597b5d338313b1bfc7fd83fe776a62dbea952723dd18
+  - path: .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/completion-report.md
+    revision: sha256:1e43b262b0d737cb4f790dda3b917aad12906117463fb914208d49c2166333ca
+  gate: G12
+- id: dotnet_identity
+  role: binding-implementer
+  status: COMPLETE
+  depends_on:
+  - dotnet_ci
+  input_artifacts: &id013
+  - path: .github/workflows/ci.yml
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  - path: bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-package-identity/binding-report.md
+    revision: sha256:9695728b15b50b4ca979cef5e05952c0e741c5d864f2b34b724f4ee9e2f222d5
+  - path: .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-package-identity/completion-report.md
+    revision: sha256:8f291e00eb22d8e94570b537d74c287f504b8b6f6f8c1550632d0a0707b8d317
+  gate: null
+- id: docs_update
+  role: documentation-writer
+  status: COMPLETE
+  depends_on:
+  - dotnet_identity
+  input_artifacts: &id014
+  - path: docs/publishing.md
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/documentation-writer/package-docs/documentation-report.md
+    revision: sha256:65253ad240caf42d46ffd1efdce48710daee586369862338fd04b4db6389f2c8
+  - path: .agentic/workflows/github-actions-repair/agents/documentation-writer/package-docs/completion-report.md
+    revision: sha256:5fbcfd06c189c1021a955ef0298308527922bbeae32148fee53bf6611cc5cfee
+  gate: null
+- id: docs_review
+  role: conformance-reviewer
+  status: APPROVED
+  depends_on:
+  - docs_update
+  input_artifacts: &id015
+  - path: docs/publishing.md
+    revision: sha256:ebe965afe0f340d2c09e1935a0c67ef3f0f82b1eb975a2be4e090588827576a9
+  - path: bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj
+    revision: sha256:3c68b7cd26ed07d833defb1db75a14452fe331b62a40e87d4bbc78f053724d39
+  - path: .github/workflows/package.yml
+    revision: sha256:0020a89776d29c68ac6c52e21f59229adb77f8800cfa5c1ccc33654ff934f81a
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/conformance-reviewer/package-doc-review/reviews/g13.md
+    revision: sha256:cf3cf070da875a10b36cd67f0551615d625074d17f37cf62a0a57589e431a41b
+  - path: .agentic/workflows/github-actions-repair/agents/conformance-reviewer/package-doc-review/completion-report.md
+    revision: sha256:dc3b89fe215f952af3905dc35e71dc08693fb48f801e6e27fdcd2ad53f6b0502
+  gate: G13
+- id: dart_release
+  role: binding-implementer
+  status: COMPLETE
+  depends_on:
+  - release_packages
+  input_artifacts: &id016
+  - path: bindings/dart/pubspec.yaml
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  - path: LICENSE
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/binding-implementer/dart-release/binding-report.md
+    revision: sha256:3532e493328c7be24bff8071c7b6ec4a6c01d5b3f0d5c88fb34f742e29154a42
+  - path: .agentic/workflows/github-actions-repair/agents/binding-implementer/dart-release/completion-report.md
+    revision: sha256:bee51d7f4f8ed490f39841a987444cf2b78a1fdc36c989fc4753e33e0e83adff
+  gate: null
+- id: final_review
+  role: final-reviewer
+  status: APPROVED
+  depends_on:
+  - native_review
+  - compatibility
+  - docs_review
+  input_artifacts: &id011
+  - *id001
+  - *id002
+  - *id003
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - *id008
+  - path: .agentic/workflows/github-actions-repair/request.md
+    revision: sha256:7de00d6dbebcf4155a7560995701826e659066c4c9644fd9c1dae449bb491e51
+  - path: .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/reviews/g7.md
+    revision: sha256:b12bb70b10d88a595889831c1f011777b6bb799504a155a25109f7774be0d761
+  - path: .agentic/workflows/github-actions-repair/agents/conformance-reviewer/package-doc-review/reviews/g13.md
+    revision: sha256:cf3cf070da875a10b36cd67f0551615d625074d17f37cf62a0a57589e431a41b
+  - path: .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/reviews/g12.md
+    revision: sha256:12752f18e794c2b84d12597b5d338313b1bfc7fd83fe776a62dbea952723dd18
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review/final-review.md
+    revision: sha256:4ec596104eafdb62328fcee1d87094b3f9057e5e1e52566f60689b1298fb2563
+  - path: .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review/reviews/g14.md
+    revision: sha256:3e4f9383f2ed4db24cc207c24b9a86917ae9aa198844e13ca14f5627573441c2
+  - path: .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review/completion-report.md
+    revision: sha256:c02e5579f524e1eee15ed297c1083470b3daff73865f7879ecfa12e6c46105fd
+  gate: G14
+gates:
+- id: G0
+  applicable: true
+  rationale: User authorized repair of the repository's existing GitHub CI/CD.
+  status: APPROVED
+  record: .agentic/workflows/github-actions-repair/request.md
+  input_revisions: []
+- id: G7
+  applicable: true
+  rationale: Independently verify the existing native behavior and Windows build repair.
+  status: APPROVED
+  record: .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/reviews/g7.md
+  input_revisions: *id009
+- id: G12
+  applicable: true
+  rationale: Verify Windows build, ABI, and package layout compatibility.
+  status: APPROVED
+  record: .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/reviews/g12.md
+  input_revisions: *id010
+- id: G14
+  applicable: true
+  rationale: Independently review validated CI and release artifact assembly.
+  status: APPROVED
+  record: .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review/reviews/g14.md
+  input_revisions: *id011
+- id: G1
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G2
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G3
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G4
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G5
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G6
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G8
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G9
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G10
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G11
+  applicable: false
+  rationale: Scoped maintenance of the existing build and release machinery with no new protocol or binding
+    contract.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G13
+  applicable: true
+  rationale: Check the published artifact name matches the NuGet project metadata.
+  status: APPROVED
+  record: .agentic/workflows/github-actions-repair/agents/conformance-reviewer/package-doc-review/reviews/g13.md
+  input_revisions:
+  - path: docs/publishing.md
+    revision: sha256:ebe965afe0f340d2c09e1935a0c67ef3f0f82b1eb975a2be4e090588827576a9
+  - path: bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj
+    revision: sha256:3c68b7cd26ed07d833defb1db75a14452fe331b62a40e87d4bbc78f053724d39
+  - path: .github/workflows/package.yml
+    revision: sha256:0020a89776d29c68ac6c52e21f59229adb77f8800cfa5c1ccc33654ff934f81a
+assignments:
+- id: windows-build
+  stage_id: windows_build
+  role: c-protocol-implementer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/windows-build.md
+  agent_id: /root/windows_build
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/c-protocol-implementer/windows-build
+  - src/CMakeLists.txt
+  - src/protocols/dns/dns_client.c
+  readonly_paths:
+  - All other paths
+  input_artifacts:
+  - path: src/CMakeLists.txt
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  - path: src/protocols/dns/dns_client.c
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/c-protocol-implementer/windows-build/implementation-report.md
+  - .agentic/workflows/github-actions-repair/agents/c-protocol-implementer/windows-build/completion-report.md
+- id: release-packages
+  stage_id: release_packages
+  role: binding-implementer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/release-packages.md
+  agent_id: /root/release_packages
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/release-packages
+  - .github/workflows/package.yml
+  readonly_paths:
+  - All other paths
+  input_artifacts:
+  - path: .github/workflows/package.yml
+    revision: 589fa40e6467268bc2258a0419bf59b492e73a93
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/release-packages/binding-report.md
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/release-packages/completion-report.md
+- id: native-review
+  stage_id: native_review
+  role: protocol-test-engineer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/native-review.md
+  agent_id: /root/native_review
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id009
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/test-report.md
+  - .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/reviews/g7.md
+  - .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/completion-report.md
+- id: packaging-compatibility
+  stage_id: compatibility
+  role: compatibility-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/compatibility-review.md
+  agent_id: /root/compatibility
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id010
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/compatibility-report.md
+  - .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/reviews/g12.md
+  - .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/completion-report.md
+- id: dotnet-ci
+  stage_id: dotnet_ci
+  role: binding-implementer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/dotnet-ci.md
+  agent_id: /root/release_packages
+  allowed_paths:
+  - .github/workflows/ci.yml
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-ci
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id012
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-ci/binding-report.md
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-ci/completion-report.md
+- id: dotnet-package-identity
+  stage_id: dotnet_identity
+  role: binding-implementer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/dotnet-package-identity.md
+  agent_id: /root/release_packages
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-package-identity
+  - .github/workflows/ci.yml
+  - bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id013
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-package-identity/binding-report.md
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dotnet-package-identity/completion-report.md
+- id: package-docs
+  stage_id: docs_update
+  role: documentation-writer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/package-docs.md
+  agent_id: /root/package_docs
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/documentation-writer/package-docs
+  - docs/publishing.md
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id014
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/documentation-writer/package-docs/documentation-report.md
+  - .agentic/workflows/github-actions-repair/agents/documentation-writer/package-docs/completion-report.md
+- id: package-doc-review
+  stage_id: docs_review
+  role: conformance-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/docs-review.md
+  agent_id: /root/docs_review
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/conformance-reviewer/package-doc-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id015
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/conformance-reviewer/package-doc-review/reviews/g13.md
+  - .agentic/workflows/github-actions-repair/agents/conformance-reviewer/package-doc-review/completion-report.md
+- id: dart-release
+  stage_id: dart_release
+  role: binding-implementer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/dart-release.md
+  agent_id: /root/release_packages
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dart-release
+  - .github/workflows/package.yml
+  - bindings/dart/pubspec.yaml
+  - bindings/dart/CHANGELOG.md
+  - bindings/dart/LICENSE
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id016
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dart-release/binding-report.md
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dart-release/completion-report.md
+- id: final-review
+  stage_id: final_review
+  role: final-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/delegations/final-review.md
+  agent_id: /root/final_review
+  allowed_paths:
+  - .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id011
+  expected_outputs:
+  - .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review/final-review.md
+  - .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review/completion-report.md
+  - .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review/reviews/g14.md
+blocked_by: []
+decisions: []
+handoffs: []
+history:
+- at: '2026-12-09T20:39:46+00:00'
+  actor: protocol-orchestrator
+  event: Accepted scope and started independent review of the GitHub verification candidate.
+  references:
+  - .agentic/workflows/github-actions-repair/request.md
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48400056543
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48400056257
+- at: '2026-12-09T20:42:45+00:00'
+  actor: protocol-orchestrator
+  event: Recorded scoped native approval and started verification of Windows .NET DLL discovery.
+  references:
+  - .agentic/workflows/github-actions-repair/agents/protocol-test-engineer/native-review/reviews/g7.md
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48400637067
+- at: '2026-12-09T20:49:10+00:00'
+  actor: protocol-orchestrator
+  event: Confirmed the Windows DLL name collision and verified the corrected CI matrix with the NuGet
+    smoke job.
+  references:
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48400637067/job/148649053401
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48401345317
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48401540633
+- at: '2026-12-09T20:49:29+00:00'
+  actor: protocol-orchestrator
+  event: Recorded the publishing guide review and started an Intel-hosted macOS release build to work
+    around runner capacity.
+  references:
+  - .agentic/workflows/github-actions-repair/agents/conformance-reviewer/package-doc-review/reviews/g13.md
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48401910580
+- at: '2026-12-09T20:53:07+00:00'
+  actor: protocol-orchestrator
+  event: Reproduced and corrected Dart release package validation and started the final release artifact
+    run.
+  references:
+  - .agentic/workflows/github-actions-repair/agents/binding-implementer/dart-release/binding-report.md
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48400056257
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48402616310
+- at: '2026-12-09T20:55:20+00:00'
+  actor: protocol-orchestrator
+  event: Recorded compatibility approval following successful package assembly and routed independent
+    final review.
+  references:
+  - .agentic/workflows/github-actions-repair/agents/compatibility-reviewer/packaging-compatibility/reviews/g12.md
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48402616310
+- at: '2026-12-09T20:57:47+00:00'
+  actor: protocol-orchestrator
+  event: Recorded independent final acceptance for the verified CI/CD candidate.
+  references:
+  - .agentic/workflows/github-actions-repair/agents/final-reviewer/final-review/reviews/g14.md
+  - .agentic/workflows/github-actions-repair/agents/protocol-orchestrator/intake/completion-report.md
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48401345317
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48402616310
