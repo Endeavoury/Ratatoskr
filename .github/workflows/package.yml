@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   release_metadata:
@@ -56,8 +56,8 @@ jobs:
         include:
           - { os: ubuntu-latest, rid: linux-x64, args: "", test: true }
           - { os: ubuntu-latest, rid: linux-arm64, args: "-DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc", test: false }
-          - { os: macos-15, rid: osx-x64, args: "-DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
-          - { os: macos-15, rid: osx-arm64, args: "-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
+          - { os: macos-15-intel, rid: osx-x64, args: "-DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
+          - { os: macos-15-intel, rid: osx-arm64, args: "-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
           - { os: windows-latest, rid: win-x64, args: "-A x64", test: true }
           - { os: windows-latest, rid: win-arm64, args: "-A ARM64", test: false }
     runs-on: ${{ matrix.os }}
