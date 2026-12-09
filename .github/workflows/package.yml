@@ -3,6 +3,7 @@ name: Ratatoskr release artifacts
 on:
   push:
     tags: ["v*"]
+    branches: [ci/github-release-verification]
   workflow_dispatch:
     inputs:
       version:
@@ -37,7 +38,7 @@ jobs:
         id: version
         shell: bash
         env:
-          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_VERSION: ${{ inputs.version || '0.1.0' }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             version="${GITHUB_REF_NAME#v}"
@@ -55,8 +56,8 @@ jobs:
         include:
           - { os: ubuntu-latest, rid: linux-x64, args: "", test: true }
           - { os: ubuntu-latest, rid: linux-arm64, args: "-DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc", test: false }
-          - { os: macos-latest, rid: osx-x64, args: "-DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
-          - { os: macos-latest, rid: osx-arm64, args: "-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
+          - { os: macos-15, rid: osx-x64, args: "-DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
+          - { os: macos-15, rid: osx-arm64, args: "-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
           - { os: windows-latest, rid: win-x64, args: "-A x64", test: true }
           - { os: windows-latest, rid: win-arm64, args: "-A ARM64", test: false }
     runs-on: ${{ matrix.os }}
@@ -208,7 +209,7 @@ jobs:
         run: |
           mkdir -p artifacts/ecosystems
           npm ci --prefix bindings/node
-          npm pack --prefix bindings/node --pack-destination "$PWD/artifacts/ecosystems"
+          (cd bindings/node && npm pack --pack-destination "$GITHUB_WORKSPACE/artifacts/ecosystems")
           cargo package --manifest-path bindings/rust/Cargo.toml --locked --allow-dirty
           cp bindings/rust/target/package/*.crate artifacts/ecosystems/
           (cd bindings/ruby && gem build ratatoskr.gemspec --output "../../artifacts/ecosystems/ratatoskr-sdk-$RELEASE_VERSION.gem")

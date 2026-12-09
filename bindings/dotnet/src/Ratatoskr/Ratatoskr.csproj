@@ -5,7 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <PackageId>Ratatoskr</PackageId>
+    <PackageId>Endeavoury.Ratatoskr</PackageId>
+    <AssemblyName>Endeavoury.Ratatoskr</AssemblyName>
+    <RootNamespace>Ratatoskr</RootNamespace>
     <Description>Ratatoskr cross-language networking SDK. DNS is provided by the shared native C core.</Description>
     <PackageTags>ratatoskr;dns;networking;native</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
