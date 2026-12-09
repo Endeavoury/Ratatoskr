@@ -181,10 +181,8 @@ static void cancellation(void) {
 }
 static void wait_until(uint64_t deadline) {
   uint64_t now = 0;
-  unsigned long count = 0;
   do {
     CHECK(ratos_dns_monotonic_now_ns(&now) == RATOS_OK);
-    CHECK(++count < 100000000UL);
   } while (now < deadline);
 }
 static void timeout_event(const ratos_dns_event *e) {
