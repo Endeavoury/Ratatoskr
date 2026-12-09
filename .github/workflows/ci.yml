@@ -45,19 +45,7 @@ jobs:
           Join-Path $env:GITHUB_WORKSPACE 'build/Release' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Build managed binding and compatibility API
         run: dotnet build bindings/dotnet/Ratatoskr.sln --configuration Release
-      - name: Test C# to native C path on Windows
-        if: runner.os == 'Windows'
-        run: |
-          dotnet test bindings/dotnet/tests/Ratatoskr.Compatibility.Tests/Ratatoskr.Compatibility.Tests.csproj --configuration Release --no-build --logger 'console;verbosity=normal' | Tee-Object -FilePath dotnet-test.log
-          if ($LASTEXITCODE -ne 0) {
-            Select-String -Path dotnet-test.log -Pattern 'Failed|Error Message:|Exception|Assert' -Context 0,1 |
-              Select-Object -First 10 |
-              ForEach-Object { Write-Output ("::error::" + $_.ToString().Replace("%", "%25").Replace([string][char]13, "%0D").Replace([string][char]10, "%0A")) }
-            exit 1
-          }
       - name: Test C# to native C path
-        if: runner.os != 'Windows'
-        shell: bash
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/build
           DYLD_LIBRARY_PATH: ${{ github.workspace }}/build
