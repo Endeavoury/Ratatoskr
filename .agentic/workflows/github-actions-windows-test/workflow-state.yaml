@@ -1,0 +1,159 @@
+schema_version: 1
+template: false
+workflow:
+  id: github-actions-windows-test
+  type: EXTEND_PROTOCOL
+  target:
+    kind: component
+    id: windows-ctest
+  status: IN_PROGRESS
+  request: .agentic/workflows/github-actions-windows-test/request.md
+  manifest: .agentic/workflows/github-actions-windows-test/manifest.yaml
+  baseline_revision: c3c8469bdebee2f14b22b9e144aac356ad061773
+  updated_at: '2026-12-09T21:04:22+00:00'
+  scope_mode: implementation
+current_stage: final_review
+active_role: protocol-orchestrator
+stages:
+- id: request
+  role: protocol-orchestrator
+  status: APPROVED
+  depends_on: []
+  input_artifacts: []
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-windows-test/request.md
+    revision: sha256:b37f186bb82321bafa469379299d656f8a67024f06a006c142238d248a978bb7
+  - path: .agentic/workflows/github-actions-windows-test/manifest.yaml
+    revision: sha256:2277b678a88ed191c49472dc8b9869c37439f114a32e8e06279523c2f472f803
+  gate: G0
+- id: deadline_test
+  role: protocol-test-engineer
+  status: COMPLETE
+  depends_on:
+  - request
+  input_artifacts: &id006
+  - path: tests/dns/dns_caller_driven_tests.c
+    revision: c3c8469bdebee2f14b22b9e144aac356ad061773
+  - path: tests/CMakeLists.txt
+    revision: c3c8469bdebee2f14b22b9e144aac356ad061773
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/deadline-test/test-report.md
+    revision: sha256:dfd9bc11c3e1e7b12abc4d909c5f2be4d2a9c9257638449b3d9452e9d1851ff6
+  - path: .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/deadline-test/completion-report.md
+    revision: sha256:537b508218ee20f84cb45085f6295c1cbea6f24e649b356f913adf69090dbcd7
+  gate: null
+- id: review
+  role: protocol-test-engineer
+  status: APPROVED
+  depends_on:
+  - deadline_test
+  input_artifacts: &id004
+  - &id001
+    path: tests/dns/dns_caller_driven_tests.c
+    revision: sha256:50c1e37a0fd9ff484be8ef67f94f18f5395272f580d1be74409565effbb4da23
+  - &id002
+    path: tests/CMakeLists.txt
+    revision: c3c8469bdebee2f14b22b9e144aac356ad061773
+  - &id003
+    path: .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/deadline-test/test-report.md
+    revision: sha256:dfd9bc11c3e1e7b12abc4d909c5f2be4d2a9c9257638449b3d9452e9d1851ff6
+  output_artifacts:
+  - path: .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/test-review/reviews/g7.md
+    revision: sha256:9033e0bab704abd01f085981932683798cd21c50342ffd273619b70a7ce0364a
+  - path: .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/test-review/completion-report.md
+    revision: sha256:7a7f99d0933b6b806744f2b55942a36ac4e01c1bb155295065d11a8342d455c6
+  gate: G7
+- id: final_review
+  role: final-reviewer
+  status: IN_PROGRESS
+  depends_on:
+  - review
+  input_artifacts: &id005
+  - *id001
+  - *id002
+  - *id003
+  - path: .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/test-review/reviews/g7.md
+    revision: sha256:9033e0bab704abd01f085981932683798cd21c50342ffd273619b70a7ce0364a
+  output_artifacts: []
+  gate: G14
+gates:
+- id: G0
+  applicable: true
+  rationale: Existing CI repair scope covers the reproduced build-time test failure.
+  status: APPROVED
+  record: .agentic/workflows/github-actions-windows-test/request.md
+  input_revisions: []
+- id: G7
+  applicable: true
+  rationale: Independently verify the existing deadline test semantics and hosted repetition.
+  status: APPROVED
+  record: .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/test-review/reviews/g7.md
+  input_revisions: *id004
+- id: G14
+  applicable: true
+  rationale: Independent acceptance of the test repair and verification.
+  status: IN_PROGRESS
+  record: null
+  input_revisions: *id005
+assignments:
+- id: deadline-test
+  stage_id: deadline_test
+  role: protocol-test-engineer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-windows-test/agents/protocol-orchestrator/intake/delegations/deadline-test.md
+  agent_id: /root/native_review
+  allowed_paths:
+  - .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/deadline-test
+  - tests/dns/dns_caller_driven_tests.c
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id006
+  expected_outputs:
+  - .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/deadline-test/test-report.md
+  - .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/deadline-test/completion-report.md
+- id: test-review
+  stage_id: review
+  role: protocol-test-engineer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-actions-windows-test/agents/protocol-orchestrator/intake/delegations/test-review.md
+  agent_id: /root/deadline_gate
+  allowed_paths:
+  - .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/test-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id004
+  expected_outputs:
+  - .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/test-review/reviews/g7.md
+  - .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/test-review/completion-report.md
+- id: final-review
+  stage_id: final_review
+  role: final-reviewer
+  status: IN_PROGRESS
+  delegation: .agentic/workflows/github-actions-windows-test/agents/protocol-orchestrator/intake/delegations/final-review.md
+  agent_id: /root/final_review
+  allowed_paths:
+  - .agentic/workflows/github-actions-windows-test/agents/final-reviewer/final-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id005
+  expected_outputs:
+  - .agentic/workflows/github-actions-windows-test/agents/final-reviewer/final-review/final-review.md
+  - .agentic/workflows/github-actions-windows-test/agents/final-reviewer/final-review/reviews/g14.md
+  - .agentic/workflows/github-actions-windows-test/agents/final-reviewer/final-review/completion-report.md
+blocked_by: []
+decisions: []
+handoffs: []
+history:
+- at: '2026-12-09T21:02:50+00:00'
+  actor: protocol-orchestrator
+  event: Reproduced the Windows deadline test assertion and started verification of its correction.
+  references:
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48404062364
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48404435875
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48404435247
+- at: '2026-12-09T21:04:22+00:00'
+  actor: protocol-orchestrator
+  event: Recorded independent test approval after both repeated Windows jobs passed.
+  references:
+  - .agentic/workflows/github-actions-windows-test/agents/protocol-test-engineer/test-review/reviews/g7.md
+  - https://github.com/Endeavoury/Ratatoskr/actions/runs/48404435875

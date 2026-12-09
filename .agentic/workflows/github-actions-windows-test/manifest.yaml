@@ -1,0 +1,15 @@
+schema_version: 1
+template: false
+artifact_id: github-actions-windows-test-manifest
+workflow_id: github-actions-windows-test
+owner_role: protocol-orchestrator
+status: IN_PROGRESS
+revision: c3c8469bdebee2f14b22b9e144aac356ad061773
+component:
+  id: windows-ctest
+  kind: native-test
+scope:
+  included:
+    - Remove machine throughput assumptions from the caller-driven DNS deadline helper
+  excluded:
+    - Production code, expected protocol behavior, ABI, and package changes
