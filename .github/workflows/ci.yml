@@ -2,7 +2,7 @@ name: Ratatoskr CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, ci/github-actions-repair]
   pull_request:
   workflow_dispatch:
 
@@ -29,9 +29,23 @@ jobs:
       - name: Configure native build
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRATOS_BUILD_TESTS=ON
       - name: Build native core and CLI
-        run: cmake --build build --config Release --parallel
+        shell: bash
+        run: |
+          if ! cmake --build build --config Release --parallel 2>&1 | tee runner-diagnostic.log; then
+            tail -n 25 runner-diagnostic.log | while IFS= read -r line; do
+              echo "::error::${line//%/%25}"
+            done
+            exit 1
+          fi
       - name: Native and CLI tests
-        run: ctest --test-dir build -C Release --output-on-failure
+        shell: bash
+        run: |
+          if ! ctest --test-dir build -C Release --output-on-failure 2>&1 | tee runner-diagnostic.log; then
+            tail -n 25 runner-diagnostic.log | while IFS= read -r line; do
+              echo "::error::${line//%/%25}"
+            done
+            exit 1
+          fi
       - name: Make native library discoverable
         shell: bash
         run: |

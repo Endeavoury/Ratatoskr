@@ -14,6 +14,10 @@ if(RATOS_BUILD_STATIC)
     add_library(ratatoskr_static STATIC ${RATOS_SOURCES})
     ratos_configure_library(ratatoskr_static)
     set_target_properties(ratatoskr_static PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    if(MSVC AND RATOS_BUILD_SHARED)
+        # Keep the DLL import library and static library from both becoming ratatoskr.lib.
+        set_target_properties(ratatoskr_static PROPERTIES OUTPUT_NAME ratatoskr_static)
+    endif()
     target_compile_definitions(ratatoskr_static PUBLIC RATOS_STATIC)
     if(RATOS_BUILD_FUZZERS)
         target_compile_options(ratatoskr_static PRIVATE

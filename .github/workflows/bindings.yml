@@ -2,7 +2,7 @@ name: Ratatoskr bindings CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, ci/github-actions-repair]
   pull_request:
   workflow_dispatch:
 
