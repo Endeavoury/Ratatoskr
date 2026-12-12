@@ -383,8 +383,8 @@ jobs:
         with:
           pattern: release-*
           path: artifacts
-          merge-multiple: true
       - name: Create or resume the release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -392,6 +392,30 @@ jobs:
           RELEASE_COMMIT: ${{ needs.release_metadata.outputs.commit }}
           PREVIEW: ${{ needs.release_metadata.outputs.preview }}
         run: |
+          set -E
+          trap 'echo "::error::GitHub release step failed at line $LINENO."' ERR
+          asset_paths=$(mktemp)
+          find artifacts -type f -print0 | sort -z > "$asset_paths"
+          mapfile -d '' -t assets < "$asset_paths"
+          rm -- "$asset_paths"
+          if (( ${#assets[@]} == 0 )); then
+            echo "::error::The release contains no asset files."
+            exit 1
+          fi
+          declare -A asset_names=()
+          for artifact in "${assets[@]}"; do
+            name=${artifact##*/}
+            if [[ ! "$name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+              echo "::error::Invalid release asset filename."
+              exit 1
+            fi
+            if [[ -n ${asset_names[$name]+present} ]]; then
+              echo "::error::More than one release asset is named $name."
+              exit 1
+            fi
+            asset_names[$name]=1
+          done
+
           commit_path="repos/$GH_REPO/commits/$RELEASE_TAG"
           if release=$(gh release view "$RELEASE_TAG" --json assets,isDraft,targetCommitish); then
             if [[ "$PREVIEW" == true && $(jq -r '.isDraft' <<< "$release") == true ]]; then
@@ -403,7 +427,7 @@ jobs:
               echo "::error::$RELEASE_TAG belongs to a different commit."
               exit 1
             fi
-            for artifact in artifacts/*; do
+            for artifact in "${assets[@]}"; do
               state=$(jq -r --arg name "${artifact##*/}" '.assets[] | select(.name == $name) | .state' <<< "$release")
               case "$state" in
                 uploaded) ;;
@@ -430,7 +454,7 @@ jobs:
               *) exit "$tag_status" ;;
             esac
             run_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
-            gh release create "$RELEASE_TAG" artifacts/* --target "$RELEASE_COMMIT" \
+            gh release create "$RELEASE_TAG" "${assets[@]}" --target "$RELEASE_COMMIT" \
               --prerelease --latest=false --title "$RELEASE_TAG" \
               --notes "Automated build from $RELEASE_COMMIT. [Workflow run]($run_url)."
           else
@@ -438,7 +462,7 @@ jobs:
               echo "::error::$RELEASE_TAG belongs to a different commit."
               exit 1
             fi
-            gh release create "$RELEASE_TAG" artifacts/* --verify-tag --generate-notes --title "$RELEASE_TAG"
+            gh release create "$RELEASE_TAG" "${assets[@]}" --verify-tag --generate-notes --title "$RELEASE_TAG"
           fi
 
   publish-nuget:
