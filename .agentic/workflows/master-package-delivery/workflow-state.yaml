@@ -1,0 +1,347 @@
+schema_version: 1
+template: false
+workflow:
+  id: master-package-delivery
+  type: CONFORMANCE_REVIEW
+  target:
+    kind: component
+    id: github-actions
+  status: COMPLETE
+  request: .agentic/workflows/master-package-delivery/request.md
+  manifest: .agentic/workflows/master-package-delivery/manifest.yaml
+  baseline_revision: d9852dd666696ebe05990f4488e81cd34b66c187
+  updated_at: '2026-12-12T09:15:27.052368+00:00'
+  scope_mode: implementation
+current_stage: null
+active_role: null
+stages:
+- id: request
+  role: protocol-orchestrator
+  status: APPROVED
+  depends_on: []
+  input_artifacts: []
+  output_artifacts:
+  - path: .agentic/workflows/master-package-delivery/request.md
+    revision: '1'
+  gate: G0
+- id: release_pipeline
+  role: binding-implementer
+  status: APPROVED
+  depends_on:
+  - request
+  input_artifacts: &id009
+  - path: .github/workflows/package.yml
+    revision: d9852dd666696ebe05990f4488e81cd34b66c187
+  output_artifacts:
+  - path: .github/workflows/package.yml
+    revision: sha256:cf8e218f387dd9cd55178cebdced2501d2ac569d0d8ac572449db9b59c2577a2
+  - path: .github/workflows/ci.yml
+    revision: sha256:31662a920c95821723272813fa4931336b587629f30f9d64ecf667b05d989bba
+  - path: .github/workflows/bindings.yml
+    revision: sha256:4c1ab346ead08a2d8800c4dd5f8b222243c14af73784af85d5b42c0824bd0f9f
+  - path: tools/validate_release.py
+    revision: sha256:945fb2eedea3af291aa4800600d1312cbf53c8f9c4c4bc92011a9b1a87fa88d0
+  - path: .agentic/workflows/master-package-delivery/agents/binding-implementer/release-pipeline/binding-report.md
+    revision: sha256:ef01ab57e94127f0197537d25d8deaa7a440d5b4d8a95398846a60dabc7982a6
+  - path: .agentic/workflows/master-package-delivery/agents/binding-implementer/release-pipeline/completion-report.md
+    revision: sha256:f66bb42d8c73b62482fe455e2860787cf0e5dc92f65cb2bd670256a007084fc6
+  gate: null
+- id: compatibility
+  role: compatibility-reviewer
+  status: APPROVED
+  depends_on:
+  - release_pipeline
+  input_artifacts: &id007
+  - &id001
+    path: docs/publishing.md
+    revision: sha256:cadca8389109105d7f4d00cd57a11d2942ddfcb7fe2897bef3f0d9b7df64cf59
+  - &id002
+    path: .github/workflows/package.yml
+    revision: sha256:cf8e218f387dd9cd55178cebdced2501d2ac569d0d8ac572449db9b59c2577a2
+  - &id003
+    path: .github/workflows/ci.yml
+    revision: sha256:31662a920c95821723272813fa4931336b587629f30f9d64ecf667b05d989bba
+  - &id004
+    path: .github/workflows/bindings.yml
+    revision: sha256:4c1ab346ead08a2d8800c4dd5f8b222243c14af73784af85d5b42c0824bd0f9f
+  - &id005
+    path: tools/validate_release.py
+    revision: sha256:945fb2eedea3af291aa4800600d1312cbf53c8f9c4c4bc92011a9b1a87fa88d0
+  output_artifacts:
+  - path: .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/compatibility-report.md
+    revision: sha256:2670efe301f1f8d0e2ea02b70d998f0fa7a7d483c3bed4aad49e6150e85b8c8d
+  - path: .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/completion-report.md
+    revision: sha256:fe4eecc60d1d88207b79f43ebf9ff393e8f1f7fe88e57552d6c20164279b22b5
+  - path: .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/reviews/g12.md
+    revision: sha256:bff244f290f3d20f834a6566de6a9324cca1960a25c772438580f9f152219fdf
+  gate: G12
+- id: publishing_guide
+  role: documentation-writer
+  status: APPROVED
+  depends_on:
+  - release_pipeline
+  input_artifacts: []
+  output_artifacts:
+  - path: docs/publishing.md
+    revision: sha256:cadca8389109105d7f4d00cd57a11d2942ddfcb7fe2897bef3f0d9b7df64cf59
+  - path: .agentic/workflows/master-package-delivery/agents/documentation-writer/publishing-guide/documentation-report.md
+    revision: sha256:2734b50edb0fe3bde90497525f4a6f79bf33bd971a1be2d62d372ce44454e234
+  - path: .agentic/workflows/master-package-delivery/agents/documentation-writer/publishing-guide/completion-report.md
+    revision: sha256:5c61c6cce8e199d2d01dc121286a4cb29991f8703b1f18de6c887bf611ca82c5
+  gate: null
+- id: guide_review
+  role: conformance-reviewer
+  status: APPROVED
+  depends_on:
+  - publishing_guide
+  input_artifacts: &id006
+  - *id001
+  - *id002
+  - *id003
+  - *id004
+  - *id005
+  - path: .agentic/workflows/master-package-delivery/agents/documentation-writer/publishing-guide/documentation-report.md
+    revision: sha256:2734b50edb0fe3bde90497525f4a6f79bf33bd971a1be2d62d372ce44454e234
+  output_artifacts:
+  - path: .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/conformance-report.md
+    revision: sha256:7a5a43c9ed0627522e40235839ff5e85d7d146d0311f27af625ca03f0ba183a3
+  - path: .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/completion-report.md
+    revision: sha256:0648d20c6cc70e0fbab652399616a06299014f759c2a8feb1f4cd9cc2274e003
+  - path: .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/reviews/g13.md
+    revision: sha256:5bae9b954430f2330aa830184d0fc2f9991b9994de1931cfe9461041b2f1e6a5
+  gate: G13
+- id: final_review
+  role: final-reviewer
+  status: APPROVED
+  depends_on:
+  - compatibility
+  - guide_review
+  input_artifacts: &id008
+  - path: .agentic/workflows/master-package-delivery/agents/protocol-orchestrator/intake/verification.md
+    revision: sha256:99397ef2cc3a89e8ffcbf89aa072c2a0b549448ce48eb8447998592bbc008c0a
+  - path: .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/reviews/g12.md
+    revision: sha256:bff244f290f3d20f834a6566de6a9324cca1960a25c772438580f9f152219fdf
+  - path: .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/reviews/g13.md
+    revision: sha256:5bae9b954430f2330aa830184d0fc2f9991b9994de1931cfe9461041b2f1e6a5
+  - path: docs/publishing.md
+    revision: sha256:cadca8389109105d7f4d00cd57a11d2942ddfcb7fe2897bef3f0d9b7df64cf59
+  - path: .github/workflows/package.yml
+    revision: sha256:cf8e218f387dd9cd55178cebdced2501d2ac569d0d8ac572449db9b59c2577a2
+  - path: .github/workflows/ci.yml
+    revision: sha256:31662a920c95821723272813fa4931336b587629f30f9d64ecf667b05d989bba
+  - path: .github/workflows/bindings.yml
+    revision: sha256:4c1ab346ead08a2d8800c4dd5f8b222243c14af73784af85d5b42c0824bd0f9f
+  - path: tools/validate_release.py
+    revision: sha256:945fb2eedea3af291aa4800600d1312cbf53c8f9c4c4bc92011a9b1a87fa88d0
+  output_artifacts:
+  - path: .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review/final-review.md
+    revision: sha256:10a55c4416ab3de796d5f852a100d8af766b20aa76ec76184fb99ddfabe08337
+  - path: .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review/completion-report.md
+    revision: sha256:0b91a0bf3d2de172ccbb498415f56c1d65959799d7cd036167bcd9ef62ecb1ff
+  - path: .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review/reviews/g14.md
+    revision: sha256:c6970baefc3060283f31f55738b254236a07f7a2eb60c9e226238e6e2e64a0f3
+  gate: G14
+gates:
+- id: G0
+  applicable: true
+  rationale: Maintainer scope for GitHub Actions package delivery.
+  status: APPROVED
+  record: .agentic/workflows/master-package-delivery/request.md
+  input_revisions:
+  - path: .agentic/workflows/master-package-delivery/request.md
+    revision: '1'
+- id: G1
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G2
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G3
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G4
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G5
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G6
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G7
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G8
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G9
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: BINDING_DESIGN
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G10
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G11
+  applicable: false
+  rationale: No changes to protocol behavior, ABI, binding design, or test oracles.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G13
+  applicable: true
+  rationale: Registry configuration and release instructions.
+  status: APPROVED
+  record: .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/reviews/g13.md
+  input_revisions: *id006
+- id: G12
+  applicable: true
+  rationale: Package versions, identities, runtime assets and retry behavior.
+  status: APPROVED
+  record: .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/reviews/g12.md
+  input_revisions: *id007
+- id: G14
+  applicable: true
+  rationale: Independent acceptance of the scoped package delivery pipeline.
+  status: APPROVED
+  record: .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review/reviews/g14.md
+  input_revisions: *id008
+assignments:
+- id: release-pipeline
+  stage_id: release_pipeline
+  role: binding-implementer
+  status: COMPLETE
+  delegation: .agentic/workflows/master-package-delivery/agents/protocol-orchestrator/intake/delegations/release-pipeline.md
+  agent_id: /root/release_pipeline
+  allowed_paths:
+  - .agentic/workflows/master-package-delivery/agents/binding-implementer/release-pipeline
+  - .github/workflows/package.yml
+  - .github/workflows/ci.yml
+  - .github/workflows/bindings.yml
+  - bindings/node/package.json
+  - bindings/node/package-lock.json
+  - bindings/python/tools/build_release_wheels.py
+  - tools/validate_release.py
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id009
+  expected_outputs:
+  - .agentic/workflows/master-package-delivery/agents/binding-implementer/release-pipeline/binding-report.md
+  - .agentic/workflows/master-package-delivery/agents/binding-implementer/release-pipeline/completion-report.md
+- id: publishing-guide
+  stage_id: publishing_guide
+  role: documentation-writer
+  status: COMPLETE
+  delegation: .agentic/workflows/master-package-delivery/agents/protocol-orchestrator/intake/delegations/publishing-guide.md
+  agent_id: /root/publishing_guide
+  allowed_paths:
+  - .agentic/workflows/master-package-delivery/agents/documentation-writer/publishing-guide
+  - docs/publishing.md
+  readonly_paths:
+  - All other paths
+  input_artifacts:
+  - path: docs/publishing.md
+    revision: d9852dd666696ebe05990f4488e81cd34b66c187
+  expected_outputs:
+  - .agentic/workflows/master-package-delivery/agents/documentation-writer/publishing-guide/documentation-report.md
+  - .agentic/workflows/master-package-delivery/agents/documentation-writer/publishing-guide/completion-report.md
+- id: package-review
+  stage_id: compatibility
+  role: compatibility-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/master-package-delivery/agents/protocol-orchestrator/intake/delegations/package-review.md
+  agent_id: /root/package_review
+  allowed_paths:
+  - .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id007
+  expected_outputs:
+  - .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/compatibility-report.md
+  - .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/completion-report.md
+  - .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/reviews/g12.md
+- id: guide-review
+  stage_id: guide_review
+  role: conformance-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/master-package-delivery/agents/protocol-orchestrator/intake/delegations/guide-review.md
+  agent_id: /root/guide_review
+  allowed_paths:
+  - .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id006
+  expected_outputs:
+  - .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/conformance-report.md
+  - .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/completion-report.md
+  - .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/reviews/g13.md
+- id: final-review
+  stage_id: final_review
+  role: final-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/master-package-delivery/agents/protocol-orchestrator/intake/delegations/final-review.md
+  agent_id: /root/final_review
+  allowed_paths:
+  - .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id008
+  expected_outputs:
+  - .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review/final-review.md
+  - .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review/completion-report.md
+  - .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review/reviews/g14.md
+blocked_by: []
+decisions: []
+handoffs: []
+history:
+- at: '2026-12-12T09:12:18.614508+00:00'
+  actor: protocol-orchestrator
+  event: Recorded proposed release workflow and guide revisions for independent review.
+  references:
+  - .agentic/workflows/master-package-delivery/agents/protocol-orchestrator/intake/verification.md
+- at: '2026-12-12T09:13:15.603340+00:00'
+  actor: protocol-orchestrator
+  event: Recorded independent G12 and G13 approvals and submitted the exact candidate
+    for final review.
+  references:
+  - .agentic/workflows/master-package-delivery/agents/compatibility-reviewer/package-review/reviews/g12.md
+  - .agentic/workflows/master-package-delivery/agents/conformance-reviewer/guide-review/reviews/g13.md
+- at: '2026-12-12T09:15:27.052368+00:00'
+  actor: protocol-orchestrator
+  event: Recorded independent G14 approval and closed the local release pipeline implementation.
+  references:
+  - .agentic/workflows/master-package-delivery/agents/final-reviewer/final-review/reviews/g14.md

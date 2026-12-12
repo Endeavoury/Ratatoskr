@@ -1,0 +1,23 @@
+schema_version: 1
+template: false
+artifact_id: github-pages-docs-manifest
+workflow_id: github-pages-docs
+owner_role: protocol-orchestrator
+status: IN_PROGRESS
+revision: d9852dd666696ebe05990f4488e81cd34b66c187
+component:
+  id: github-pages
+  kind: documentation-site
+scope:
+  included:
+    - Project documentation site and independent implementation catalogs
+    - GitHub Actions build and GitHub Pages deployment configuration
+    - Main README discovery link and site maintenance instructions
+  excluded:
+    - Native ABI, protocol behavior and binding behavior
+    - Package CI and publishing changes
+source_artifacts:
+  - path: docs/architecture.md
+    revision: d9852dd666696ebe05990f4488e81cd34b66c187
+  - path: bindings/README.md
+    revision: d9852dd666696ebe05990f4488e81cd34b66c187

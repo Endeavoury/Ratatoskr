@@ -13,6 +13,8 @@ their implementations in each language.
 > The ABI is version 1, but the product is pre-1.0 and its API should still be treated
 > as an initial compatibility contract.
 
+[Implementation documentation](https://endeavoury.github.io/Ratatoskr/) · [Documentation source](docs/README.md)
+
 ## Build
 
 Requirements: a C11 compiler and CMake 3.20 or newer.

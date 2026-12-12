@@ -1,14 +1,14 @@
-name: Ratatoskr release artifacts
+name: Ratatoskr release
 
 on:
   push:
+    branches: [master]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       version:
-        description: Semantic version without v
-        required: true
-        default: 0.1.0
+        description: Semantic version without v (defaults to the committed version)
+        required: false
       publish_pypi:
         description: Publish the validated Python distributions through PyPI Trusted Publishing
         required: false
@@ -20,14 +20,25 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  queue: max
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  bindings-ci:
+    uses: ./.github/workflows/bindings.yml
+
   release_metadata:
     name: Validate release metadata
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.version.outputs.value }}
+      base_version: ${{ steps.version.outputs.base_version }}
+      version: ${{ steps.version.outputs.version }}
+      python_version: ${{ steps.version.outputs.python_version }}
+      tag: ${{ steps.version.outputs.tag }}
+      preview: ${{ steps.version.outputs.preview }}
+      commit: ${{ steps.version.outputs.commit }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -39,13 +50,32 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            version="${GITHUB_REF_NAME#v}"
-          else
-            version="$INPUT_VERSION"
+          base_version=$(sed -nE 's/^project\(Ratatoskr VERSION ([0-9]+\.[0-9]+\.[0-9]+) .*/\1/p' CMakeLists.txt)
+          requested_version="${INPUT_VERSION:-$base_version}"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/v* ]]; then
+            requested_version="${GITHUB_REF_NAME#v}"
           fi
-          python tools/validate_release.py "$version"
-          echo "value=$version" >> "$GITHUB_OUTPUT"
+          if [[ ! "$requested_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Release version must use MAJOR.MINOR.PATCH."
+            exit 1
+          fi
+          python tools/validate_release.py "$requested_version"
+          version="$base_version"
+          python_version="$base_version"
+          preview=false
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master ]]; then
+            version="$base_version-ci.$GITHUB_RUN_NUMBER"
+            python_version="$base_version.dev$GITHUB_RUN_NUMBER"
+            preview=true
+          fi
+          {
+            echo "base_version=$base_version"
+            echo "version=$version"
+            echo "python_version=$python_version"
+            echo "tag=v$version"
+            echo "preview=$preview"
+            echo "commit=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
 
   native:
     needs: release_metadata
@@ -53,8 +83,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, rid: linux-x64, args: "", test: true }
-          - { os: ubuntu-latest, rid: linux-arm64, args: "-DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc", test: false }
+          - { os: ubuntu-latest, rid: linux-x64, manylinux: x86_64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64, manylinux: aarch64 }
           - { os: macos-latest, rid: osx-x64, args: "-DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
           - { os: macos-latest, rid: osx-arm64, args: "-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0", test: false }
           - { os: windows-latest, rid: win-x64, args: "-A x64", test: true }
@@ -62,18 +92,28 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
-      - name: Install Linux ARM64 cross compiler
-        if: matrix.rid == 'linux-arm64'
-        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Build and test Linux on glibc 2.28
+        if: matrix.manylinux != ''
+        env:
+          BUILD_IMAGE: quay.io/pypa/manylinux_2_28_${{ matrix.manylinux }}
+        run: |
+          docker run --rm --volume "$GITHUB_WORKSPACE:/project" --workdir /project \
+            --user "$(id -u):$(id -g)" "$BUILD_IMAGE" bash -euc '
+              cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRATOS_BUILD_TESTS=ON
+              cmake --build build --parallel
+              ctest --test-dir build --output-on-failure
+            '
       - name: Configure
+        if: matrix.manylinux == ''
         shell: bash
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRATOS_BUILD_TESTS=${{ matrix.test && 'ON' || 'OFF' }} ${{ matrix.args }}
       - name: Build
+        if: matrix.manylinux == ''
         run: cmake --build build --config Release --parallel
       - name: Test host build
         if: matrix.test
         run: ctest --test-dir build -C Release --output-on-failure
-      - name: Stage NuGet native asset
+      - name: Stage native runtime
         shell: bash
         env:
           RID: ${{ matrix.rid }}
@@ -88,14 +128,12 @@ jobs:
         with:
           name: native-${{ matrix.rid }}
           path: stage/
+          if-no-files-found: error
+          overwrite: true
 
   nuget:
     runs-on: ubuntu-latest
     needs: [release_metadata, native]
-    permissions:
-      contents: write
-      packages: write
-      id-token: write
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-dotnet@v5
@@ -110,13 +148,41 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
         run: |
-          dotnet pack bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj --configuration Release --output artifacts -p:PackageVersion="$RELEASE_VERSION" -p:ContinuousIntegrationBuild=true
-          dotnet pack bindings/dotnet/src/Ratatoskr.Compatibility/Ratatoskr.Compatibility.csproj --configuration Release --output artifacts -p:PackageVersion="$RELEASE_VERSION" -p:ContinuousIntegrationBuild=true
+          dotnet pack bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj --configuration Release --output artifacts -p:Version="$RELEASE_VERSION" -p:ContinuousIntegrationBuild=true
+          dotnet pack bindings/dotnet/src/Ratatoskr.Compatibility/Ratatoskr.Compatibility.csproj --configuration Release --output artifacts -p:Version="$RELEASE_VERSION" -p:ContinuousIntegrationBuild=true
+      - name: Verify the bundled runtimes and compatibility dependency
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          version = os.environ["RELEASE_VERSION"]
+          expected = {
+              path.relative_to("bindings/dotnet").as_posix()
+              for path in Path("bindings/dotnet/runtimes").glob("*/native/*")
+              if path.is_file()
+          }
+          assert len(expected) == 6, expected
+          with ZipFile(f"artifacts/Endeavoury.Ratatoskr.{version}.nupkg") as package:
+              assert expected <= set(package.namelist()), package.namelist()
+          with ZipFile(f"artifacts/Endeavoury.DNS.Client.{version}.nupkg") as package:
+              root = ET.fromstring(package.read("Endeavoury.DNS.Client.nuspec"))
+              dependencies = {
+                  node.attrib["id"]: node.attrib["version"]
+                  for node in root.findall(".//{*}dependency")
+              }
+              assert dependencies.get("Endeavoury.Ratatoskr") == version, dependencies
+          PY
       - uses: actions/upload-artifact@v4
         with:
-          name: ratatoskr-${{ needs.release_metadata.outputs.version }}
-          path: artifacts/*
+          name: release-nuget-${{ needs.release_metadata.outputs.version }}
+          path: artifacts/*.nupkg
           if-no-files-found: error
+          overwrite: true
 
   maven:
     runs-on: ubuntu-latest
@@ -163,14 +229,15 @@ jobs:
           -Dratatoskr.library.path=${{ github.workspace }}/bindings/java/target/native-stage/linux-x64/native/libratatoskr.so
       - uses: actions/upload-artifact@v4
         with:
-          name: ratatoskr-maven-${{ needs.release_metadata.outputs.version }}
+          name: release-maven-${{ needs.release_metadata.outputs.version }}
           path: |
             bindings/java/target/ratatoskr-*.jar
             bindings/java/target/ratatoskr-*.pom
             bindings/kotlin/target/ratatoskr-kotlin-*.jar
           if-no-files-found: error
+          overwrite: true
 
-  ecosystem-packages:
+  npm:
     runs-on: ubuntu-latest
     needs: [release_metadata, native]
     steps:
@@ -182,13 +249,8 @@ jobs:
           merge-multiple: true
       - uses: actions/setup-node@v6
         with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: bindings/node/package-lock.json
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: ruby/setup-ruby@v1
-        with: { ruby-version: '3.3' }
-      - uses: dart-lang/setup-dart@v1
+          node-version: '24'
+          package-manager-cache: false
       - name: Stage npm native runtimes
         shell: bash
         run: |
@@ -199,26 +261,67 @@ jobs:
           cp native-stage/osx-arm64/native/libratatoskr.dylib bindings/node/native/darwin-arm64/
           cp native-stage/win-x64/native/ratatoskr.dll bindings/node/native/win32-x64/
           cp native-stage/win-arm64/native/ratatoskr.dll bindings/node/native/win32-arm64/
+          cp LICENSE bindings/node/
+      - name: Create npm tarball
+        working-directory: bindings/node
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          npm version "$RELEASE_VERSION" --no-git-tag-version --allow-same-version --ignore-scripts
+          npm pack --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/artifacts"
+      - name: Verify npm tarball and installed runtime
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+        run: |
+          package="$GITHUB_WORKSPACE/artifacts/ratatoskr-core-$RELEASE_VERSION.tgz"
+          manifest=$(tar -tzf "$package")
+          for library in bindings/node/native/*/*; do
+            grep -Fxq "package/${library#bindings/node/}" <<< "$manifest"
+          done
+          cd "$(mktemp -d "$RUNNER_TEMP/ratatoskr-npm.XXXXXX")"
+          npm install --no-audit --no-fund "$package"
+          node --input-type=module -e 'import { abiVersion } from "@ratatoskr/core"; if (abiVersion() !== 1) process.exit(1)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-npm-${{ needs.release_metadata.outputs.version }}
+          path: artifacts/*.tgz
+          if-no-files-found: error
+          overwrite: true
+
+  ecosystem-packages:
+    runs-on: ubuntu-latest
+    needs: [release_metadata, native]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: native-linux-x64
+          path: native-stage
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - uses: dart-lang/setup-dart@v1
       - name: Build registry packages
         env:
+          BASE_VERSION: ${{ needs.release_metadata.outputs.base_version }}
           RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
           RATATOSKR_LIB_DIR: ${{ github.workspace }}/native-stage/linux-x64/native
           LD_LIBRARY_PATH: ${{ github.workspace }}/native-stage/linux-x64/native
         shell: bash
         run: |
           mkdir -p artifacts/ecosystems
-          npm ci --prefix bindings/node
-          (cd bindings/node && npm pack --pack-destination "$GITHUB_WORKSPACE/artifacts/ecosystems")
           cargo package --manifest-path bindings/rust/Cargo.toml --locked --allow-dirty
           cp bindings/rust/target/package/*.crate artifacts/ecosystems/
-          (cd bindings/ruby && gem build ratatoskr.gemspec --output "../../artifacts/ecosystems/ratatoskr-sdk-$RELEASE_VERSION.gem")
+          (cd bindings/ruby && gem build ratatoskr.gemspec --output "../../artifacts/ecosystems/ratatoskr-sdk-$BASE_VERSION.gem")
           (cd bindings/dart && dart pub get && dart pub publish --dry-run)
           tar --exclude='*/.dart_tool' --exclude='*/build' --exclude='*/target' -czf "artifacts/ecosystems/ratatoskr-language-sources-$RELEASE_VERSION.tar.gz" bindings/go bindings/php bindings/dart bindings/swift bindings/lua bindings/c bindings/cpp conanfile.py
       - uses: actions/upload-artifact@v4
         with:
-          name: ratatoskr-ecosystems-${{ needs.release_metadata.outputs.version }}
+          name: release-ecosystems-${{ needs.release_metadata.outputs.version }}
           path: artifacts/ecosystems/*
           if-no-files-found: error
+          overwrite: true
 
   python:
     runs-on: ubuntu-latest
@@ -234,65 +337,212 @@ jobs:
           path: bindings/python/native-stage
           merge-multiple: true
       - name: Install Python packaging tools
-        run: python -m pip install --disable-pip-version-check build setuptools
+        run: python -m pip install --disable-pip-version-check auditwheel build patchelf setuptools
       - name: Build six native wheels and source distribution
         env:
-          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
-        run: >-
-          python bindings/python/tools/build_release_wheels.py
-          --native-stage bindings/python/native-stage
-          --output bindings/python/dist
-          --version "$RELEASE_VERSION"
+          PYTHON_VERSION: ${{ needs.release_metadata.outputs.python_version }}
+          PREVIEW: ${{ needs.release_metadata.outputs.preview }}
+        run: |
+          if [[ "$PREVIEW" == true ]]; then
+            printf '__version__ = "%s"\n' "$PYTHON_VERSION" > bindings/python/src/ratatoskr/_version.py
+          fi
+          python bindings/python/tools/build_release_wheels.py \
+            --native-stage bindings/python/native-stage \
+            --output bindings/python/dist \
+            --version "$PYTHON_VERSION"
+      - name: Verify and tag manylinux wheels
+        working-directory: bindings/python/dist
+        run: |
+          for arch in x86_64 aarch64; do
+            auditwheel repair --plat auto --wheel-dir . ./*-linux_"$arch".whl
+            test -f ./*-manylinux*_"$arch".whl
+            rm ./*-linux_"$arch".whl
+          done
       - name: Verify installed Linux wheel uses its bundled native core
         shell: bash
         run: |
           python -m venv bindings/python/wheel-smoke
-          bindings/python/wheel-smoke/bin/python -m pip install --disable-pip-version-check bindings/python/dist/*-py3-none-linux_x86_64.whl
+          bindings/python/wheel-smoke/bin/python -m pip install --disable-pip-version-check bindings/python/dist/*-py3-none-manylinux*_x86_64.whl
           RATATOSKR_TEST_NATIVE=1 bindings/python/wheel-smoke/bin/python -m unittest discover -s bindings/python/tests -v
       - uses: actions/upload-artifact@v4
         with:
-          name: ratatoskr-pypi-${{ needs.release_metadata.outputs.version }}
+          name: release-pypi-${{ needs.release_metadata.outputs.version }}
           path: bindings/python/dist/*
           if-no-files-found: error
+          overwrite: true
 
-  pypi:
+  github-release:
+    name: Publish GitHub release
     runs-on: ubuntu-latest
-    needs: [python, nuget, maven, ecosystem-packages]
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_pypi == true
+    needs: [release_metadata, ci, bindings-ci, nuget, npm, maven, python, ecosystem-packages]
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: release-*
+          path: artifacts
+          merge-multiple: true
+      - name: Create or resume the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.release_metadata.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.release_metadata.outputs.commit }}
+          PREVIEW: ${{ needs.release_metadata.outputs.preview }}
+        run: |
+          commit_path="repos/$GH_REPO/commits/$RELEASE_TAG"
+          if release=$(gh release view "$RELEASE_TAG" --json assets,isDraft,targetCommitish); then
+            if [[ "$PREVIEW" == true && $(jq -r '.isDraft' <<< "$release") == true ]]; then
+              tag_commit=$(jq -r '.targetCommitish' <<< "$release")
+            else
+              tag_commit=$(gh api "$commit_path" --jq .sha)
+            fi
+            if [[ "$tag_commit" != "$RELEASE_COMMIT" ]]; then
+              echo "::error::$RELEASE_TAG belongs to a different commit."
+              exit 1
+            fi
+            for artifact in artifacts/*; do
+              state=$(jq -r --arg name "${artifact##*/}" '.assets[] | select(.name == $name) | .state' <<< "$release")
+              case "$state" in
+                uploaded) ;;
+                starter) gh release upload "$RELEASE_TAG" "$artifact" --clobber ;;
+                '') gh release upload "$RELEASE_TAG" "$artifact" ;;
+                *) echo "::error::Unexpected GitHub release asset state $state."; exit 1 ;;
+              esac
+            done
+            if [[ $(jq -r '.isDraft' <<< "$release") == true ]]; then
+              gh release edit "$RELEASE_TAG" --draft=false
+            fi
+          elif [[ "$PREVIEW" == true ]]; then
+            existing_commit=$(gh api "$commit_path" --jq .sha 2>/dev/null || true)
+            if [[ -n "$existing_commit" && "$existing_commit" != "$RELEASE_COMMIT" ]]; then
+              echo "::error::$RELEASE_TAG belongs to a different commit."
+              exit 1
+            fi
+            run_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+            gh release create "$RELEASE_TAG" artifacts/* --target "$RELEASE_COMMIT" \
+              --prerelease --latest=false --title "$RELEASE_TAG" \
+              --notes "Automated build from $RELEASE_COMMIT. [Workflow run]($run_url)."
+          else
+            if [[ $(gh api "$commit_path" --jq .sha) != "$RELEASE_COMMIT" ]]; then
+              echo "::error::$RELEASE_TAG belongs to a different commit."
+              exit 1
+            fi
+            gh release create "$RELEASE_TAG" artifacts/* --verify-tag --generate-notes --title "$RELEASE_TAG"
+          fi
+
+  publish-nuget:
+    name: Publish to NuGet.org
+    runs-on: ubuntu-latest
+    needs: [release_metadata, github-release]
+    if: vars.PUBLISH_NUGET == 'true'
+    environment:
+      name: nuget
+      url: https://www.nuget.org/packages/Endeavoury.Ratatoskr
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Download the published NuGet assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.release_metadata.outputs.tag }}
+        run: gh release download "$RELEASE_TAG" --pattern '*.nupkg' --dir dist
+      - name: Get temporary NuGet API key
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push canonical package before compatibility package
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          for id in Endeavoury.Ratatoskr Endeavoury.DNS.Client; do
+            dotnet nuget push "dist/$id.$RELEASE_VERSION.nupkg" \
+              --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
+
+  publish-npm:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    needs: [release_metadata, github-release]
+    if: vars.PUBLISH_NPM == 'true'
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@ratatoskr/core
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Download the published npm asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.release_metadata.outputs.tag }}
+        run: gh release download "$RELEASE_TAG" --pattern '*.tgz' --dir dist
+      - name: Publish verified tarball
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+          DIST_TAG: ${{ needs.release_metadata.outputs.preview == 'true' && 'next' || 'latest' }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          package="dist/ratatoskr-core-$RELEASE_VERSION.tgz"
+          metadata="$RUNNER_TEMP/npm-version.json"
+          status=$(curl --silent --show-error --retry 3 --output "$metadata" --write-out '%{http_code}' \
+            "https://registry.npmjs.org/@ratatoskr%2fcore/$RELEASE_VERSION")
+          case "$status" in
+            200)
+              digest=$(openssl dgst -sha512 -binary "$package" | openssl base64 -A)
+              if [[ $(jq -er '.dist.integrity' "$metadata") != "sha512-$digest" ]]; then
+                echo "::error::npm already has a different tarball for $RELEASE_VERSION."
+                exit 1
+              fi
+              echo "$RELEASE_VERSION is already published."
+              ;;
+            404) npm publish "$package" --access public --tag "$DIST_TAG" ;;
+            *) echo "::error::npm version lookup returned HTTP $status."; exit 1 ;;
+          esac
+
+  publish-pypi:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    needs: [release_metadata, github-release, ci, bindings-ci, nuget, npm, maven, python, ecosystem-packages]
+    if: >-
+      !cancelled() && !contains(needs.*.result, 'failure') &&
+      ((github.event_name == 'push' && needs.github-release.result == 'success' && vars.PUBLISH_PYPI == 'true') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish_pypi))
     environment:
       name: pypi
       url: https://pypi.org/project/ratatoskr-sdk/
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: ratatoskr-pypi-*
-          path: dist
-          merge-multiple: true
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-
-  github-release:
-    runs-on: ubuntu-latest
-    needs: [nuget, maven, python, ecosystem-packages]
-    if: startsWith(github.ref, 'refs/tags/v')
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: ratatoskr-*
-          path: artifacts
-          merge-multiple: true
-      - name: Create GitHub release
+      - name: Download the published Python assets
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
-            gh release upload "${{ github.ref_name }}" artifacts/* --clobber
-          else
-            gh release create "${{ github.ref_name }}" artifacts/* --verify-tag --generate-notes --title "${{ github.ref_name }}"
-          fi
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.release_metadata.outputs.tag }}
+        run: gh release download "$RELEASE_TAG" --pattern 'ratatoskr_sdk-*.whl' --pattern 'ratatoskr_sdk-*.tar.gz' --dir dist
+      - uses: actions/download-artifact@v5
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: release-pypi-${{ needs.release_metadata.outputs.version }}
+          path: dist
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true

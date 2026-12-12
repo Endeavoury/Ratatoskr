@@ -1,0 +1,23 @@
+schema_version: 1
+template: false
+artifact_id: master-package-delivery-manifest
+workflow_id: master-package-delivery
+owner_role: protocol-orchestrator
+status: COMPLETE
+revision: d9852dd666696ebe05990f4488e81cd34b66c187
+component:
+  id: github-actions
+  kind: build-and-release
+scope:
+  included:
+  - Master and version-tag GitHub Releases
+  - NuGet, npm, and PyPI package publishing
+  - CI gates and publishing operator guide
+  excluded:
+  - Native ABI, protocol implementation, and binding behavior
+  - Live registry writes during verification
+source_artifacts:
+- path: .github/workflows/package.yml
+  revision: d9852dd666696ebe05990f4488e81cd34b66c187
+- path: docs/publishing.md
+  revision: d9852dd666696ebe05990f4488e81cd34b66c187

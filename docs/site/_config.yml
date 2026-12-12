@@ -1,0 +1,10 @@
+title: Ratatoskr
+description: Implementation documentation for the Ratatoskr networking SDK
+repository_url: https://github.com/Endeavoury/Ratatoskr
+markdown: kramdown
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+readme_index:
+  enabled: false

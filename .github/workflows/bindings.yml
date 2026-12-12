@@ -2,9 +2,10 @@ name: Ratatoskr bindings CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -26,6 +27,7 @@ jobs:
           name: binding-native
           path: native/
           if-no-files-found: error
+          overwrite: true
 
   rust:
     needs: native
@@ -138,7 +140,10 @@ jobs:
       - uses: actions/download-artifact@v5
         with: { name: binding-native, path: native }
       - run: sudo apt-get update && sudo apt-get install -y lua5.4 liblua5.4-dev luarocks
-      - run: luarocks lint ratatoskr-0.1.0-1.rockspec
+      - run: |
+          for rockspec in ratatoskr-*.rockspec; do
+            luarocks lint "$rockspec"
+          done
         working-directory: bindings/lua
       - name: Build and load Lua module
         run: |

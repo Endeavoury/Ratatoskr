@@ -1,0 +1,42 @@
+- id: c
+  name: C
+  summary: Canonical C11 implementation and public ABI, with installed headers, CMake targets, and pkg-config metadata.
+- id: cpp
+  name: C++
+  summary: A C++17 value and RAII wrapper around the canonical native library.
+- id: dotnet
+  name: C# / .NET
+  summary: C ABI interop for .NET 8, including the legacy DNS.Client compatibility API.
+- id: node
+  name: JavaScript / TypeScript
+  summary: Node.js FFI through Koffi, with TypeScript declarations.
+- id: python
+  name: Python
+  summary: Standard-library ctypes interop with a synchronous API and asyncio adapter.
+- id: java
+  name: Java
+  summary: Java 22 Foreign Function and Memory API bindings with immutable DNS results.
+- id: kotlin
+  name: Kotlin
+  summary: An idiomatic Kotlin API backed by the Java FFI binding.
+- id: rust
+  name: Rust
+  summary: Ownership-safe Rust types over the C ABI, with access to the native library at link time.
+- id: go
+  name: Go
+  summary: A cgo binding that discovers the installed library through pkg-config.
+- id: swift
+  name: Swift
+  summary: Swift value types over a SwiftPM system library module.
+- id: php
+  name: PHP
+  summary: A PHP 8.1+ binding using the FFI extension.
+- id: ruby
+  name: Ruby
+  summary: A Ruby binding using the standard-library Fiddle module.
+- id: dart
+  name: Dart
+  summary: Native interop through dart:ffi with immutable result values.
+- id: lua
+  name: Lua
+  summary: A Lua C module that links to the installed Ratatoskr core.

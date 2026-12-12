@@ -1,0 +1,14 @@
+---
+layout: default
+---
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  {% if page.source_path contains 'bindings/' %}
+  <a href="{{ '/languages/' | relative_url }}">Languages</a>
+  {% else %}
+  <a href="{{ '/implementation/' | relative_url }}">Implementation</a>
+  {% endif %}
+  <a href="{{ site.repository_url }}/blob/master/{{ page.source_path | escape }}">Source on GitHub</a>
+</nav>
+<article class="prose">
+  {{ content }}
+</article>

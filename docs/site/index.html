@@ -1,0 +1,34 @@
+---
+layout: default
+title: Documentation
+---
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">SDK documentation</p>
+    <h1>Ratatoskr</h1>
+    <p class="lead">A networking SDK with a portable C core, a stable C ABI, and language bindings. Explore how it works, what it supports, and how to use it.</p>
+    <a class="button" href="{{ '/implementation/' | relative_url }}">Read the implementation guide</a>
+  </div>
+  <figure class="architecture">
+    <figcaption>SDK architecture</figcaption>
+    <ol class="architecture-flow">
+      <li><span>Protocol modules</span><strong>Native C implementation</strong></li>
+      <li><span>Public interface</span><strong>Stable C ABI</strong></li>
+      <li><span>Consumers</span><strong>Language bindings and CLI</strong></li>
+    </ol>
+  </figure>
+</section>
+<nav class="card-grid home-cards" aria-label="Documentation catalogs">
+  <a class="card card-link" href="{{ '/protocols/' | relative_url }}">
+    <h2>Protocols</h2>
+    <p>Native protocol modules, supported behavior, and implementation references.</p>
+  </a>
+  <a class="card card-link" href="{{ '/languages/' | relative_url }}">
+    <h2>Languages</h2>
+    <p>Binding guides with examples, runtime requirements, and library discovery.</p>
+  </a>
+  <a class="card card-link" href="{{ '/packages/' | relative_url }}">
+    <h2>Packages</h2>
+    <p>Package names, release artifacts, and the publication process.</p>
+  </a>
+</nav>

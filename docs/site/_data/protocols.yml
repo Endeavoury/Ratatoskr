@@ -1,0 +1,15 @@
+- id: dns
+  name: DNS
+  title: Domain Name System
+  summary: Resolve resource records through the native DNS client, with UDP and TCP transport and a caller-driven query API.
+  source: src/protocols/dns
+  header: include/ratatoskr/dns.h
+  guides:
+    - title: Module implementation
+      url: /docs/dns.html
+    - title: Supported records
+      url: /docs/records.html
+    - title: DNS fundamentals
+      url: /docs/dns-fundamentals.html
+    - title: Legacy .NET RFC audit
+      url: /docs/dns-rfc-compliance.html

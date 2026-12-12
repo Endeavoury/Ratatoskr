@@ -1,0 +1,68 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/docs.yml'
+      - 'docs/**'
+      - 'bindings/README.md'
+      - 'bindings/**/README.md'
+  pull_request:
+    branches: [master]
+    paths:
+      - '.github/workflows/docs.yml'
+      - 'docs/**'
+      - 'bindings/README.md'
+      - 'bindings/**/README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  build:
+    name: Build documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Stage site and implementation guides
+        shell: bash
+        run: |
+          bash docs/site/prepare.sh build/pages-source
+          # Set the project-site path without querying the Pages API.
+          printf '\nbaseurl: "/%s"\n' "${GITHUB_REPOSITORY#*/}" >> build/pages-source/_config.yml
+      - name: Render with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: build/pages-source
+          destination: build/pages-html
+      - name: Verify the generated entry point
+        run: test -s build/pages-html/index.html
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/pages-html
+
+  deploy:
+    name: Deploy documentation
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

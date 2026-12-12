@@ -2,9 +2,10 @@ name: Ratatoskr CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -75,6 +76,7 @@ jobs:
           path: |
             artifacts/coverage/
             artifacts/coverage-report/
+          overwrite: true
       - name: Verify exported ABI symbols
         if: runner.os == 'Linux'
         shell: bash
@@ -165,3 +167,4 @@ jobs:
         with:
           name: ratatoskr-nuget-${{ github.run_number }}
           path: artifacts/*.nupkg
+          overwrite: true

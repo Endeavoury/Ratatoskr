@@ -38,6 +38,14 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
+    rockspecs = sorted((ROOT / "bindings/lua").glob(f"ratatoskr-{cmake_version}-*.rockspec"))
+    if len(rockspecs) != 1:
+        print(
+            f"expected one Lua rockspec for product version {cmake_version}, "
+            f"found {len(rockspecs)}",
+            file=sys.stderr,
+        )
+        return 1
 
     header = (ROOT / "include/ratatoskr/version.h").read_text(encoding="utf-8")
     native_parts = []
@@ -61,7 +69,10 @@ def main() -> int:
         "npm": require_match("bindings/node/package.json", r'^\s*"version": "([^"]+)"'),
         "RubyGems": require_match("bindings/ruby/ratatoskr.gemspec", r'spec\.version = "([^"]+)"'),
         "pub.dev": require_match("bindings/dart/pubspec.yaml", r'^version: ([^\s]+)$'),
-        "LuaRocks": require_match("bindings/lua/ratatoskr-0.1.0-1.rockspec", r'^version = "([0-9.]+)-[0-9]+"$'),
+        "LuaRocks": require_match(
+            str(rockspecs[0].relative_to(ROOT)),
+            r'^version = "([0-9.]+)-[0-9]+"$',
+        ),
         "Conan": require_match("conanfile.py", r'^\s*version = "([^"]+)"$'),
         "Arch": require_match("packaging/arch/PKGBUILD", r"^pkgver=([^\s]+)$"),
         "man page": require_match("docs/man/ratos.1", r'"Ratatoskr ([^"]+)"'),

@@ -1,0 +1,30 @@
+---
+layout: default
+title: Languages
+permalink: /languages/
+---
+<header class="section-heading">
+  <h1>Languages</h1>
+  <p class="lead">Read each binding’s guide for usage examples, runtime requirements, and native library discovery.</p>
+</header>
+<div class="card-grid">
+  {% for language in site.data.languages %}
+  {% assign guide_url = '/bindings/' | append: language.id | append: '/README.html' %}
+  <section class="card" id="{{ language.id | escape }}">
+    <h2><a href="{{ guide_url | relative_url }}">{{ language.name | escape }}</a></h2>
+    <p>{{ language.summary | escape }}</p>
+    {% capture package_links %}
+      {% for package in site.data.packages %}
+      {% if package.languages contains language.id %}
+      {% assign package_url = '/packages/#' | append: package.id %}
+      <li><a href="{{ package_url | relative_url }}">{{ package.language_label | default: package.ecosystem | escape }}</a></li>
+      {% endif %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign package_links = package_links | strip %}
+    {% if package_links != empty %}
+    <ul class="tag-list" aria-label="Package ecosystems">{{ package_links }}</ul>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>

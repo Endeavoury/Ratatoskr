@@ -1,0 +1,197 @@
+schema_version: 1
+template: false
+workflow:
+  id: github-pages-docs
+  type: CONFORMANCE_REVIEW
+  target:
+    kind: component
+    id: github-pages
+  status: IN_PROGRESS
+  request: .agentic/workflows/github-pages-docs/request.md
+  manifest: .agentic/workflows/github-pages-docs/manifest.yaml
+  baseline_revision: d9852dd666696ebe05990f4488e81cd34b66c187
+  updated_at: '2026-12-12T09:17:53.975877+00:00'
+  scope_mode: implementation
+current_stage: site
+active_role: protocol-orchestrator
+stages:
+- id: request
+  role: protocol-orchestrator
+  status: APPROVED
+  depends_on: []
+  input_artifacts: []
+  output_artifacts: []
+  gate: G0
+- id: site
+  role: documentation-writer
+  status: IN_PROGRESS
+  depends_on:
+  - request
+  input_artifacts: []
+  output_artifacts: []
+  gate: null
+- id: deploy
+  role: binding-implementer
+  status: IN_PROGRESS
+  depends_on:
+  - request
+  input_artifacts: []
+  output_artifacts: []
+  gate: null
+- id: site_review
+  role: conformance-reviewer
+  status: NOT_STARTED
+  depends_on:
+  - site
+  - deploy
+  input_artifacts: []
+  output_artifacts: []
+  gate: G13
+- id: final_review
+  role: final-reviewer
+  status: NOT_STARTED
+  depends_on:
+  - site_review
+  input_artifacts: []
+  output_artifacts: []
+  gate: G14
+gates:
+- id: G0
+  applicable: true
+  rationale: Scope approved for repository documentation and its CI deployment.
+  status: APPROVED
+  record: .agentic/workflows/github-pages-docs/request.md
+  input_revisions:
+  - path: .agentic/workflows/github-pages-docs/request.md
+    revision: '1'
+- id: G1
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G2
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G3
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G4
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G5
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G6
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G7
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G8
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G9
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: BINDING_DESIGN
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G10
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G11
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G13
+  applicable: true
+  rationale: Check implementation documentation, catalogs and maintenance guidance.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G12
+  applicable: false
+  rationale: No protocol, API, ABI, security or binding behavior changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G14
+  applicable: true
+  rationale: Independent acceptance of the site and Pages workflow.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+assignments:
+- id: site
+  stage_id: site
+  role: documentation-writer
+  status: IN_PROGRESS
+  delegation: .agentic/workflows/github-pages-docs/agents/protocol-orchestrator/intake/delegations/site.md
+  agent_id: /root/site
+  allowed_paths:
+  - .agentic/workflows/github-pages-docs/agents/documentation-writer/site
+  - docs/site
+  - README.md
+  readonly_paths:
+  - All other paths
+  input_artifacts: []
+  expected_outputs:
+  - .agentic/workflows/github-pages-docs/agents/documentation-writer/site/documentation-report.md
+  - .agentic/workflows/github-pages-docs/agents/documentation-writer/site/completion-report.md
+- id: deploy
+  stage_id: deploy
+  role: binding-implementer
+  status: IN_PROGRESS
+  delegation: .agentic/workflows/github-pages-docs/agents/protocol-orchestrator/intake/delegations/deploy.md
+  agent_id: /root/deploy
+  allowed_paths:
+  - .agentic/workflows/github-pages-docs/agents/binding-implementer/deploy
+  - .github/workflows/docs.yml
+  readonly_paths:
+  - All other paths
+  input_artifacts: []
+  expected_outputs:
+  - .agentic/workflows/github-pages-docs/agents/binding-implementer/deploy/binding-report.md
+  - .agentic/workflows/github-pages-docs/agents/binding-implementer/deploy/completion-report.md
+blocked_by: []
+decisions: []
+handoffs: []
+history:
+- at: '2026-12-12T09:17:53.975877+00:00'
+  actor: protocol-orchestrator
+  event: Accepted documentation site scope and assigned the site and deploy owners.
+  references:
+  - .agentic/workflows/github-pages-docs/request.md

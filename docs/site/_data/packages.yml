@@ -1,0 +1,85 @@
+- id: nuget
+  name: Endeavoury.Ratatoskr
+  ecosystem: NuGet
+  languages: [dotnet]
+  delivery: Registry publishing
+  summary: Canonical .NET API with bundled native runtimes.
+- id: nuget-compatibility
+  name: Endeavoury.DNS.Client
+  language_label: NuGet compatibility
+  ecosystem: NuGet
+  languages: [dotnet]
+  delivery: Registry publishing
+  summary: Compatibility API for legacy DNS.Client applications, backed by the canonical package.
+- id: npm
+  name: '@ratatoskr/core'
+  ecosystem: npm
+  languages: [node]
+  delivery: Registry publishing
+  summary: JavaScript binding, TypeScript declarations, and bundled native runtimes.
+- id: pypi
+  name: ratatoskr-sdk
+  ecosystem: PyPI
+  languages: [python]
+  delivery: Registry publishing
+  summary: Platform wheels with the matching native core and a source distribution.
+- id: maven-java
+  name: 'io.github.endeavoury:ratatoskr'
+  ecosystem: Maven
+  languages: [java]
+  delivery: Release artifact
+  summary: Java FFM API with native libraries as JAR resources.
+- id: maven-kotlin
+  name: 'io.github.endeavoury:ratatoskr-kotlin'
+  ecosystem: Maven
+  languages: [kotlin]
+  delivery: Release artifact
+  summary: Kotlin facade that consumes the Java artifact.
+- id: cargo
+  name: ratatoskr-sdk
+  ecosystem: Cargo
+  languages: [rust]
+  delivery: Release artifact
+  summary: Rust crate that links to an installed native core.
+- id: gem
+  name: ratatoskr-sdk
+  ecosystem: RubyGems
+  languages: [ruby]
+  delivery: Release artifact
+  summary: Ruby gem that loads the native library through Fiddle.
+- id: conan
+  name: ratatoskr
+  ecosystem: Conan
+  languages: [c, cpp]
+  delivery: Package recipe
+  summary: Portable C library, headers, C++ wrapper, and CMake and pkg-config metadata.
+- id: go
+  name: github.com/Endeavoury/Ratatoskr/bindings/go
+  ecosystem: Go modules
+  languages: [go]
+  delivery: Repository source
+  summary: Go module with cgo integration for the installed Ratatoskr native core.
+- id: swift
+  name: Ratatoskr
+  ecosystem: Swift Package Manager
+  languages: [swift]
+  delivery: Repository source
+  summary: Swift package with a system-library target for the installed native core.
+- id: composer
+  name: ratatoskr/ratatoskr
+  ecosystem: Composer
+  languages: [php]
+  delivery: Package metadata
+  summary: PHP autoloading metadata for a binding that uses the FFI extension.
+- id: pub
+  name: ratatoskr
+  ecosystem: Dart pub
+  languages: [dart]
+  delivery: Package metadata
+  summary: Dart FFI package that uses the installed native core.
+- id: luarocks
+  name: ratatoskr
+  ecosystem: LuaRocks
+  languages: [lua]
+  delivery: Package recipe
+  summary: Rockspec for building the Lua C module against the native library and headers.
