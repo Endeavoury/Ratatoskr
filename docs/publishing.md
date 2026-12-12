@@ -88,6 +88,64 @@ version to `X.Y.Z-1` and its source tag to `vX.Y.Z`. Run
 on `master`. Keep the ABI version and shared-library major tied to binary
 compatibility. [ABI policy](abi.md)
 
+## Publish to the AUR
+
+The [`packaging/arch`](../packaging/arch/) recipe builds the `ratos` package,
+which contains the native SDK and CLI for Arch Linux `x86_64`. The package
+build and its CTest checks run without Python. Before the first submission,
+check the [official Arch package index](https://archlinux.org/packages/?q=ratos)
+and [AUR](https://aur.archlinux.org/packages?K=ratos) for duplicates. Create
+an AUR account and register the SSH public key you will use for pushes.
+[AUR submission guidelines](https://wiki.archlinux.org/title/AUR_submission_guidelines)
+
+From `packaging/arch` on an Arch system with `base-devel`, `devtools`, and
+`namcap` installed, check the source, metadata and built package.
+[Arch package guidelines](https://wiki.archlinux.org/title/Arch_package_guidelines)
+
+```sh
+makepkg --verifysource
+makepkg --printsrcinfo | diff -u .SRCINFO -
+extra-x86_64-build
+namcap PKGBUILD "$(makepkg --packagelist | head -n 1)"
+```
+
+If `namcap` reports that `libratatoskr.so.1` is uninstalled, install the package
+in a disposable Arch environment and rerun the check. The package supplies
+that shared library alongside `ratos`.
+
+For the first submission, run these commands from the Ratatoskr repository root.
+The clone uses the AUR package's own `master` branch. The expected result for a
+new name is an empty clone. If an existing repository is returned, inspect its
+history and ownership before updating it.
+
+```sh
+aur_dir=build/aur/ratos
+mkdir -p build/aur &&
+  git -c init.defaultBranch=master clone ssh://aur@aur.archlinux.org/ratos.git "$aur_dir" &&
+  cp packaging/arch/PKGBUILD packaging/arch/.SRCINFO packaging/arch/LICENSE packaging/arch/REUSE.toml "$aur_dir/" &&
+  cp -R packaging/arch/LICENSES "$aur_dir/" &&
+  (cd "$aur_dir" && pkgctl license check) &&
+  git -C "$aur_dir" add PKGBUILD .SRCINFO LICENSE REUSE.toml LICENSES/0BSD.txt &&
+  git -C "$aur_dir" commit -m 'Add ratos 1.0.11-1' &&
+  git -C "$aur_dir" push -u origin master
+```
+
+After publication, users with `yay` can install the package and run the CLI.
+
+```sh
+yay -S ratos
+ratos --help
+```
+
+Keep the AUR clone for updates. Set `pkgver` and reset `pkgrel` to `1` for a new
+upstream release. Increment `pkgrel` for packaging changes that require an upgrade
+at the same upstream version. Once the source archive is available, refresh its
+checksum with `updpkgsums` from `pacman-contrib`, regenerate `.SRCINFO` with
+`makepkg --printsrcinfo > .SRCINFO`, and repeat the checks. Copy and commit the
+updated recipe and metadata in the AUR clone before pushing. Commit only the
+package source files listed above. The recipe is licensed under `0BSD` and
+installs the upstream MIT license in the binary package.
+
 ## Release assets
 
 The workflow builds the C core for Linux, macOS, and Windows on x64 and ARM64.

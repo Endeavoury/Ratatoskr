@@ -30,3 +30,16 @@ the requested registry versions.
 
 The permanent release workflow now preserves artifact groups until it verifies
 the unique leaf files. Independent review approved the recovery and fix.
+
+Stable GitHub Release v1.0.11 is public and marked latest. The three
+downloaded NuGet and npm packages matched GitHub's published SHA-256
+digests. Both NuGet archives and the npm tarball hold the expected IDs and
+version. Native package layouts include all six runtimes. Installed
+Linux consumers loaded the native ABI from those downloaded packages.
+
+Master correction e5153d0 ran
+[successfully](https://github.com/Endeavoury/Ratatoskr/actions/runs/48974973603)
+and published [v1.0.11-ci.27](https://github.com/Endeavoury/Ratatoskr/releases/tag/v1.0.11-ci.27).
+Its NuGet.org and npm jobs skipped after the successful GitHub Release
+because registry publication is not enabled. The stable downloadable
+release is complete. Public registry uploads require publisher configuration.

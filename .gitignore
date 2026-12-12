@@ -18,6 +18,9 @@
 **/build/
 /out/
 /artifacts/
+/packaging/arch/pkg/
+/packaging/arch/src/
+/packaging/arch/*.tar.*
 **/.dart_tool/
 **/.build/
 **/node_modules/

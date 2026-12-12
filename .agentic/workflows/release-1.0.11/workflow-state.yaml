@@ -6,14 +6,14 @@ workflow:
   target:
     kind: component
     id: release-1.0.11
-  status: IN_PROGRESS
+  status: COMPLETE
   request: .agentic/workflows/release-1.0.11/request.md
   manifest: .agentic/workflows/release-1.0.11/manifest.yaml
   baseline_revision: c1b900a692cc8cf77d82fa274f05d26cd9ab8209
-  updated_at: '2026-12-12T12:26:11.350390+00:00'
+  updated_at: '2026-12-12T12:39:33.431949+00:00'
   scope_mode: implementation
-current_stage: publication
-active_role: protocol-orchestrator
+current_stage: null
+active_role: null
 stages:
 - id: request
   role: protocol-orchestrator
@@ -291,12 +291,14 @@ stages:
   gate: G14
 - id: publication
   role: protocol-orchestrator
-  status: IN_PROGRESS
+  status: COMPLETE
   depends_on:
   - final_review
   input_artifacts:
   - *id035
-  output_artifacts: []
+  output_artifacts:
+  - path: .agentic/workflows/release-1.0.11/agents/protocol-orchestrator/intake/publication.md
+    revision: sha256:997e8827a0e5dcd3da18110352052f618b8d920d2eef4b29de20f00ffd0fd023
   gate: null
 gates:
 - id: G0
@@ -521,3 +523,9 @@ history:
     stable tag push.
   references:
   - .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/reviews/g14.md
+- at: '2026-12-12T12:39:33.431949+00:00'
+  actor: protocol-orchestrator
+  event: Verified the stable public release and downloaded package installs, then
+    confirmed master release workflow recovery. Registry uploads remain disabled.
+  references:
+  - .agentic/workflows/release-1.0.11/agents/protocol-orchestrator/intake/publication.md

@@ -1,0 +1,15 @@
+pkgbase = ratos
+	pkgdesc = Multi-protocol command-line networking utility and SDK
+	pkgver = 1.0.11
+	pkgrel = 1
+	url = https://github.com/Endeavoury/Ratatoskr
+	arch = x86_64
+	license = MIT
+	makedepends = cmake
+	depends = glibc
+	provides = libratatoskr.so
+	options = staticlibs
+	source = ratatoskr-1.0.11.tar.gz::https://github.com/Endeavoury/Ratatoskr/archive/refs/tags/v1.0.11.tar.gz
+	sha256sums = 3f7954c5404c8888af89ec99ffcbbb8dd63917392f162d11ec460f3e03c1ea9f
+
+pkgname = ratos
