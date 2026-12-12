@@ -8,6 +8,10 @@ The package targets .NET 8 and uses source-generated `LibraryImport` declaration
 worker thread. Cancellation is observed before and after that call; native in-flight
 cancellation will be added with the future task ABI.
 
+Use `Ratatoskr.Core` for the `Ratatoskr` API, or `Ratatoskr.DNS` for the `DNS.Client`
+compatibility API. See the [migration guide](../../docs/migration-dotnet.md) to update
+existing NuGet references.
+
 Release packaging places native artifacts under `runtimes/<rid>/native/` for
 `linux-x64`, `linux-arm64`, `win-x64`, `win-arm64`, `osx-x64`, and `osx-arm64`.
 

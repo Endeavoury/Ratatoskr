@@ -46,7 +46,7 @@
     <maven.compiler.parameters>true</maven.compiler.parameters>
     <maven.compiler.proc>none</maven.compiler.proc>
     <project.build.outputTimestamp>2026-08-30T00:00:00Z</project.build.outputTimestamp>
-    <revision>0.1.0</revision>
+    <revision>1.0.11</revision>
     <junit.version>6.1.2</junit.version>
   </properties>
 

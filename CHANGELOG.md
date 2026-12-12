@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.11 - 2026-12-12
+
+- Publish the canonical .NET SDK as `Ratatoskr.Core` and the `DNS.Client` compatibility
+  adapter as `Ratatoskr.DNS`. See [the NuGet migration guide](docs/migration-dotnet.md).
+- Align the native product version and binding package versions at `1.0.11`.
+
 ## 0.1.0 - 2026-08-30
 
 - Renamed the product to Ratatoskr and introduced the native `ratos` CLI.

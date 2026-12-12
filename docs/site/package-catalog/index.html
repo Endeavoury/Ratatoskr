@@ -1,0 +1,30 @@
+---
+layout: default
+title: Packages
+permalink: /packages/
+---
+<header class="section-heading">
+  <h1>Packages</h1>
+  <p class="lead">Each package has its own distribution channel. Registry uploads depend on publisher setup and release status.</p>
+  <div class="action-links">
+    <a class="button" href="{{ site.repository_url }}/releases">GitHub Releases</a>
+    <a href="{{ '/docs/publishing.html' | relative_url }}">Publishing guide</a>
+  </div>
+</header>
+<div class="card-grid">
+  {% for package in site.data.packages %}
+  <section class="card" id="{{ package.id | escape }}">
+    <p class="eyebrow">{{ package.ecosystem | escape }}</p>
+    <h2 class="package-name"><code>{{ package.name | escape }}</code></h2>
+    <p>{{ package.summary | escape }}</p>
+    <p class="delivery">{{ package.delivery | escape }}</p>
+    <ul class="tag-list" aria-label="Language guides">
+      {% for id in package.languages %}
+      {% assign language = site.data.languages | where: 'id', id | first %}
+      {% assign language_url = '/languages/#' | append: id %}
+      <li><a href="{{ language_url | relative_url }}">{{ language.name | escape }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

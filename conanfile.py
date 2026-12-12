@@ -6,7 +6,7 @@ import os
 
 class RatatoskrConan(ConanFile):
     name = "ratatoskr"
-    version = "0.1.0"
+    version = "1.0.11"
     package_type = "library"
     license = "MIT"
     url = "https://github.com/Endeavoury/Ratatoskr"

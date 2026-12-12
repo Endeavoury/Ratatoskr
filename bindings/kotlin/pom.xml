@@ -6,7 +6,7 @@
   <licenses><license><name>MIT License</name><url>https://opensource.org/license/mit</url></license></licenses>
   <developers><developer><id>Endeavoury</id><name>Endeavoury</name></developer></developers>
   <scm><connection>scm:git:https://github.com/Endeavoury/Ratatoskr.git</connection><url>https://github.com/Endeavoury/Ratatoskr</url></scm>
-  <properties><revision>0.1.0</revision><kotlin.version>2.1.10</kotlin.version><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+  <properties><revision>1.0.11</revision><kotlin.version>2.1.10</kotlin.version><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
   <dependencies>
     <dependency><groupId>io.github.endeavoury</groupId><artifactId>ratatoskr</artifactId><version>${revision}</version></dependency>
     <dependency><groupId>org.jetbrains.kotlin</groupId><artifactId>kotlin-stdlib</artifactId><version>${kotlin.version}</version></dependency>

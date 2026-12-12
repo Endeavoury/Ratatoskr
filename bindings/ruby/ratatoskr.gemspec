@@ -1,6 +1,6 @@
 Gem::Specification.new do |spec|
   spec.name = "ratatoskr-sdk"
-  spec.version = "0.1.0"
+  spec.version = "1.0.11"
   spec.authors = ["Ratatoskr contributors"]
   spec.summary = "Ruby bindings for the Ratatoskr native networking core"
   spec.description = "Ownership-safe Ruby Fiddle bindings to the canonical Ratatoskr C ABI."

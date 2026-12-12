@@ -13,7 +13,7 @@ Once the first release is published to Maven Central:
 <dependency>
   <groupId>io.github.endeavoury</groupId>
   <artifactId>ratatoskr</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.11</version>
 </dependency>
 ```
 

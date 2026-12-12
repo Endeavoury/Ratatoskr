@@ -4,6 +4,18 @@ The previous package exposed `DNS.Client.DnsClient`, `LookupClient`, `DnsMessage
 managed wire codec, cache helpers, custom-message send methods, and AXFR. Ratatoskr
 keeps those public types while establishing `Ratatoskr` as the preferred namespace.
 
+## Update NuGet references for 1.0.11
+
+| Previous package ID | New package ID | Namespace |
+| --- | --- | --- |
+| `Endeavoury.Ratatoskr` | `Ratatoskr.Core` | `Ratatoskr` |
+| `Endeavoury.DNS.Client` | `Ratatoskr.DNS` | `DNS.Client` |
+
+Replace the old package ID in your project and set the version to `1.0.11`.
+`Ratatoskr.DNS` brings in `Ratatoskr.Core` as a dependency for the native libraries.
+The new package IDs still supply their existing managed assemblies,
+`Endeavoury.Ratatoskr.dll` and `DNS.Client.dll`, respectively.
+
 ## Preserved behavior
 
 - `DnsClient.Query/QueryAsync` and `LookupClient.Query/QueryAsync` route through C.

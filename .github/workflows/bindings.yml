@@ -171,5 +171,5 @@ jobs:
         with: { name: binding-native, path: native }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '22', cache: maven }
-      - run: mvn --batch-mode --file bindings/java/pom.xml install -Drevision=0.1.0 -Dratatoskr.library.path=${{ github.workspace }}/native/lib/libratatoskr.so
-      - run: mvn --batch-mode --file bindings/kotlin/pom.xml verify -Drevision=0.1.0 -Dratatoskr.library.path=${{ github.workspace }}/native/lib/libratatoskr.so
+      - run: mvn --batch-mode --file bindings/java/pom.xml install -Dratatoskr.library.path=${{ github.workspace }}/native/lib/libratatoskr.so
+      - run: mvn --batch-mode --file bindings/kotlin/pom.xml verify -Dratatoskr.library.path=${{ github.workspace }}/native/lib/libratatoskr.so

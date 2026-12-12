@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
-    <PackageId>Endeavoury.DNS.Client</PackageId>
+    <PackageId>Ratatoskr.DNS</PackageId>
     <AssemblyName>DNS.Client</AssemblyName>
     <RootNamespace>DNS.Client</RootNamespace>
     <Description>Compatibility API for Ratatoskr, backed by the portable native DNS core.</Description>

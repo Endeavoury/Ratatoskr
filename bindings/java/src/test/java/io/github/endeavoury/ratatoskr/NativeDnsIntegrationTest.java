@@ -40,7 +40,7 @@ class NativeDnsIntegrationTest {
             fixture.get(3, TimeUnit.SECONDS);
 
             assertEquals(1, Ratatoskr.abiVersion());
-            assertEquals("0.1.0", Ratatoskr.version());
+            assertEquals("1.0.11", Ratatoskr.version());
             assertTrue(result.successful());
             assertFalse(result.truncated());
             assertEquals("192.0.2.42", result.answers().getFirst().text());

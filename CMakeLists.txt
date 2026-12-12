@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Ratatoskr VERSION 0.1.0 LANGUAGES C)
+project(Ratatoskr VERSION 1.0.11 LANGUAGES C)
 
 include(GNUInstallDirs)
 include(CTest)

@@ -1,6 +1,6 @@
 package = "ratatoskr"
-version = "0.1.0-1"
-source = { url = "git+https://github.com/Endeavoury/Ratatoskr.git", tag = "v0.1.0" }
+version = "1.0.11-1"
+source = { url = "git+https://github.com/Endeavoury/Ratatoskr.git", tag = "v1.0.11" }
 description = {
   summary = "Lua binding for the Ratatoskr native networking core",
   homepage = "https://github.com/Endeavoury/Ratatoskr",

@@ -107,7 +107,7 @@ class TruncatedFixture:
 class NativeIntegrationTests(unittest.TestCase):
     def test_native_versions(self) -> None:
         self.assertEqual(ratatoskr.abi_version(), 1)
-        self.assertEqual(ratatoskr.native_version(), (0, 1, 0))
+        self.assertEqual(ratatoskr.native_version(), (1, 0, 11))
 
     def test_udp_truncation_falls_back_to_tcp_and_copies_result(self) -> None:
         with TruncatedFixture() as fixture:

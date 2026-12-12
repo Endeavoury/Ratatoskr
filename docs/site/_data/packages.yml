@@ -1,11 +1,11 @@
 - id: nuget
-  name: Endeavoury.Ratatoskr
+  name: Ratatoskr.Core
   ecosystem: NuGet
   languages: [dotnet]
   delivery: Registry publishing
   summary: Canonical .NET API with bundled native runtimes.
 - id: nuget-compatibility
-  name: Endeavoury.DNS.Client
+  name: Ratatoskr.DNS
   language_label: NuGet compatibility
   ecosystem: NuGet
   languages: [dotnet]

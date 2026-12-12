@@ -3,9 +3,9 @@
 #include <stdint.h>
 #include "ratatoskr/export.h"
 #define RATOS_ABI_VERSION 1u
-#define RATOS_VERSION_MAJOR 0u
-#define RATOS_VERSION_MINOR 1u
-#define RATOS_VERSION_PATCH 0u
+#define RATOS_VERSION_MAJOR 1u
+#define RATOS_VERSION_MINOR 0u
+#define RATOS_VERSION_PATCH 11u
 #ifdef __cplusplus
 extern "C" {
 #endif

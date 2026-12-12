@@ -1,5 +1,5 @@
 name: ratatoskr
-version: 0.1.0
+version: 1.0.11
 description: Dart FFI binding for the canonical Ratatoskr native networking core.
 repository: https://github.com/Endeavoury/Ratatoskr
 issue_tracker: https://github.com/Endeavoury/Ratatoskr/issues

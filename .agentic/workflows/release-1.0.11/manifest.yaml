@@ -1,0 +1,16 @@
+schema_version: 1
+template: false
+artifact_id: release-1.0.11-manifest
+workflow_id: release-1.0.11
+owner_role: protocol-orchestrator
+status: IN_PROGRESS
+revision: c1b900a692cc8cf77d82fa274f05d26cd9ab8209
+component:
+  id: release-1.0.11
+  kind: build-and-release
+scope:
+  included: [Product version, NuGet identities, Package CI, Release publishing, Release documentation]
+  excluded: [Protocol behavior, ABI changes, Managed assembly changes]
+source_artifacts:
+  - path: .github/workflows/package.yml
+    revision: c1b900a692cc8cf77d82fa274f05d26cd9ab8209

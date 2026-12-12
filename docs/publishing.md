@@ -8,10 +8,10 @@ and on the release workflow's Actions run. [Release workflow](../.github/workflo
 
 | Trigger | GitHub release | NuGet and npm version | PyPI version | npm dist-tag |
 | --- | --- | --- | --- | --- |
-| Push to `master` | `v0.1.0-ci.42` | `0.1.0-ci.42` | `0.1.0.dev42` | `next` |
-| Push `v0.1.0` | `v0.1.0` | `0.1.0` | `0.1.0` | `latest` |
+| Push to `master` | `v1.0.11-ci.42` | `1.0.11-ci.42` | `1.0.11.dev42` | `next` |
+| Push `v1.0.11` | `v1.0.11` | `1.0.11` | `1.0.11` | `latest` |
 
-These examples use the committed product version `0.1.0` and Actions run number
+These examples use the committed product version `1.0.11` and Actions run number
 `42`. Use **Run workflow** to build Actions artifacts on demand. The optional
 `version` input must match the committed version and defaults to it. On `master`,
 the manual `publish_pypi` option also publishes that stable Python version through
@@ -28,7 +28,7 @@ independently of these variables. [GitHub environment setup](https://docs.github
 
 | Registry | Repository variable | Environment | Package |
 | --- | --- | --- | --- |
-| NuGet.org | `PUBLISH_NUGET` | `nuget` | `Endeavoury.Ratatoskr`, `Endeavoury.DNS.Client` |
+| NuGet.org | `PUBLISH_NUGET` | `nuget` | `Ratatoskr.Core`, `Ratatoskr.DNS` |
 | npm | `PUBLISH_NPM` | `npm` | `@ratatoskr/core` |
 | PyPI | `PUBLISH_PYPI` | `pypi` | `ratatoskr-sdk` |
 
@@ -36,16 +36,16 @@ Use owner `Endeavoury`, repository `Ratatoskr`, and workflow filename
 `package.yml` for all three trusted publisher configurations.
 
 - **NuGet.org.** Create a Trusted Publishing policy for the `nuget` environment.
-  Give its owner permission to create `Endeavoury.Ratatoskr` and publish versions
-  for both package IDs. The policy owner needs access to the existing
-  `Endeavoury.DNS.Client` package. Set `NUGET_USER` to the NuGet.org profile
-  username as a repository or `nuget` environment variable. The job exchanges
-  its OIDC token for a short-lived push key. [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
+  Allow creation and version publishing for both `Ratatoskr.Core` and `Ratatoskr.DNS`.
+  Set `NUGET_USER` to the NuGet.org profile username as a repository or `nuget`
+  environment variable. The job exchanges its OIDC token for a short-lived push key.
+  [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
 - **npm.** Use an account with publishing access to the `@ratatoskr` scope. If
   `@ratatoskr/core` is new, download the npm tarball from a successful GitHub
   prerelease, sign in with `npm login`, and publish it with
-  `npm publish ./ratatoskr-core-0.1.0-ci.42.tgz --access public --tag next`
-  using the actual filename. For the first publish only, the `npm` environment
+  `npm publish ./ratatoskr-core-1.0.11-ci.42.tgz --access public --tag next`
+  using the actual filename. For a stable tarball, use `--tag latest`.
+  For the first publish only, the `npm` environment
   secret `NPM_TOKEN` also accepts a short-lived, scope-limited granular token
   with direct publish and bypass-2FA permissions while npm supports them.
   Revoke the token and remove the secret after publishing.
@@ -67,17 +67,17 @@ same version.
 
 ## Install a preview
 
-Use the version from the release you want. For the example run above:
+The commands below use the preview version from the example run above.
 
 ```sh
-dotnet add package Endeavoury.Ratatoskr --version 0.1.0-ci.42
-npm install @ratatoskr/core@0.1.0-ci.42
-python -m pip install "ratatoskr-sdk==0.1.0.dev42"
+dotnet add package Ratatoskr.Core --version 1.0.11-ci.42
+npm install @ratatoskr/core@1.0.11-ci.42
+python -m pip install "ratatoskr-sdk==1.0.11.dev42"
 ```
 
 For applications using the legacy `DNS.Client` namespace, install
-`Endeavoury.DNS.Client` at the same explicit version. Its dependency on
-`Endeavoury.Ratatoskr` starts at that version and supplies the native libraries.
+`Ratatoskr.DNS` at the same explicit version. Its dependency on `Ratatoskr.Core`
+starts at that version and supplies the native libraries. [NuGet migration](migration-dotnet.md)
 
 ## Cut a stable release
 
@@ -86,9 +86,7 @@ the Lua rockspec to `bindings/lua/ratatoskr-X.Y.Z-1.rockspec` and set its packag
 version to `X.Y.Z-1` and its source tag to `vX.Y.Z`. Run
 `python tools/validate_release.py X.Y.Z` and push that tag for the matching commit
 on `master`. Keep the ABI version and shared-library major tied to binary
-compatibility. To deliver a stable upgrade to existing compatibility package
-users, choose a product version above the latest published
-`Endeavoury.DNS.Client` version. [ABI policy](abi.md) [NuGet version history](https://www.nuget.org/packages/Endeavoury.DNS.Client#versions-body-tab)
+compatibility. [ABI policy](abi.md)
 
 ## Release assets
 
@@ -109,5 +107,5 @@ key, and stage all six libraries under
 with the intended stable version.
 
 ```sh
-mvn -f bindings/java/pom.xml deploy -Prelease -Drevision=0.1.0
+mvn -f bindings/java/pom.xml deploy -Prelease -Drevision=1.0.11
 ```

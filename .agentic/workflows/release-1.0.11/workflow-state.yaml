@@ -1,0 +1,523 @@
+schema_version: 1
+template: false
+workflow:
+  id: release-1.0.11
+  type: CONFORMANCE_REVIEW
+  target:
+    kind: component
+    id: release-1.0.11
+  status: IN_PROGRESS
+  request: .agentic/workflows/release-1.0.11/request.md
+  manifest: .agentic/workflows/release-1.0.11/manifest.yaml
+  baseline_revision: c1b900a692cc8cf77d82fa274f05d26cd9ab8209
+  updated_at: '2026-12-12T12:26:11.350390+00:00'
+  scope_mode: implementation
+current_stage: publication
+active_role: protocol-orchestrator
+stages:
+- id: request
+  role: protocol-orchestrator
+  status: APPROVED
+  depends_on: []
+  input_artifacts: []
+  output_artifacts: []
+  gate: G0
+- id: packages
+  role: binding-implementer
+  status: APPROVED
+  depends_on:
+  - request
+  input_artifacts: []
+  output_artifacts:
+  - path: .github/workflows/package.yml
+    revision: sha256:8b96805cfa6f25ac76094af947785136e16aca694003be1bb04974313c57359b
+  - path: .github/workflows/bindings.yml
+    revision: sha256:957c8e1269c309656b3b0bd40c13beeec4133f5a2acd038ba7da1a5c407ca76e
+  - path: bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj
+    revision: sha256:b3a7da5acd1c98ccf3aed5959b4c79c86f1bdbf16f232c1d747229d1cf708e4e
+  - path: bindings/dotnet/src/Ratatoskr.Compatibility/Ratatoskr.Compatibility.csproj
+    revision: sha256:5fe541878fc3218d394e7457111cf5f2dd1a8f505323ee60d28b4a0d3555028e
+  - path: bindings/node/package.json
+    revision: sha256:70ae3a296f0331dbc5125ae8f2ef5c4a916e8f16629e864d7b3d47f282737540
+  - path: bindings/node/package-lock.json
+    revision: sha256:f9a476161bc4a57d743ed80cb1cb65cd8d670b66eebcfc8b77708d1a084a667c
+  - path: bindings/python/src/ratatoskr/_version.py
+    revision: sha256:7fd1db71e754be6c831a46644170c517f137ffed9d377042d5b85bd96222a383
+  - path: bindings/python/tests/test_native.py
+    revision: sha256:a04d33bcbd00af30b6630df46e418f49b305caa0a9219bdf75ea6195e39e81ef
+  - path: bindings/java/pom.xml
+    revision: sha256:d5783bc8bad6528df6bf766da47096db1c6d68e514d236a79ee3a4714bd51b9a
+  - path: bindings/java/src/test/java/io/github/endeavoury/ratatoskr/NativeDnsIntegrationTest.java
+    revision: sha256:e10b276ad5177fabe4561095bf93416f3a457553fab65cc380b4e884d543686e
+  - path: bindings/kotlin/pom.xml
+    revision: sha256:f9ee8076706f3fdaa0f5fbfac0b2846ed118e2ea52e980c990b1f7accb48a7f3
+  - path: bindings/rust/Cargo.toml
+    revision: sha256:be6a8c1a7ee3b0338e5b57eff16b90f3ae2ef49fa8c8d97682e58f428fba09ff
+  - path: bindings/rust/Cargo.lock
+    revision: sha256:9d6c989dbd722eb9d891427eb133e6b2aef161f515ea0f20cfbbb77945861545
+  - path: bindings/lua/ratatoskr-1.0.11-1.rockspec
+    revision: sha256:6a19958e4a866bcb37e33c7045e71cd9fcb61cd26ca0da5c92f8890a366477bb
+  - path: bindings/dart/pubspec.yaml
+    revision: sha256:070b9612400904b71465c322f9468096f7950708564efd610ea7c8e440ddeb16
+  - path: bindings/ruby/ratatoskr.gemspec
+    revision: sha256:04aea23c2567107700e8213de4a6bd8835203d3f770dc2443718996d17fc7b17
+  - path: conanfile.py
+    revision: sha256:0a6fcdc693022268e04f0d19b6e3d557dd8c9289607f8c7d2c5a6b5a8288d906
+  - path: packaging/arch/PKGBUILD
+    revision: sha256:e109429a98a13f3b4c305e1ae1b5aa9fcb502b41fecc74c949467c74fce0186f
+  - path: .agentic/workflows/release-1.0.11/agents/binding-implementer/packages/binding-report.md
+    revision: sha256:698046d8d39906b040910ef855b4fa98dea392f377883af9f020f0e9100c6474
+  - path: .agentic/workflows/release-1.0.11/agents/binding-implementer/packages/completion-report.md
+    revision: sha256:95f53165ec900d9e85918b3f8e7a476370f5f690a80c68e758375c3489c11335
+  gate: null
+- id: native_version
+  role: c-protocol-implementer
+  status: APPROVED
+  depends_on:
+  - request
+  input_artifacts: []
+  output_artifacts:
+  - path: CMakeLists.txt
+    revision: sha256:fb5c806bb71cdcc4d291b2b3ba3510080a2b2a0ccdd19cac0b3f4b77831fc0b1
+  - path: include/ratatoskr/version.h
+    revision: sha256:421de562ade044cc7a00596a25ad0aee8bf0cd71cf6c374efa059cd07446bf4a
+  - path: .agentic/workflows/release-1.0.11/agents/c-protocol-implementer/native-version/implementation-report.md
+    revision: sha256:e161f932f1f8b88d8321a52840042d88df61ae2aabfe93c5e8f335cc3ede8c53
+  - path: .agentic/workflows/release-1.0.11/agents/c-protocol-implementer/native-version/completion-report.md
+    revision: sha256:91b14ecac5e6e15ff12bd41bf21ab9902d1c3e19347f6bfbb53debfbe6668061
+  gate: null
+- id: release_docs
+  role: documentation-writer
+  status: APPROVED
+  depends_on:
+  - request
+  input_artifacts: []
+  output_artifacts:
+  - path: README.md
+    revision: sha256:dd4e74a98d0487617979f807eb8b437062de76635b43854614e4ce9ef2728588
+  - path: CHANGELOG.md
+    revision: sha256:b1b2f72df734dcfabb488e0f541f0a13e987d3326525f076c7e8e1229a6f0270
+  - path: docs/publishing.md
+    revision: sha256:14f6aad0a797b6f3d3e21009e3b06faaebb0a384ae8196aa8b94d23956266150
+  - path: docs/migration-dotnet.md
+    revision: sha256:10ff7e352c411661a6042e884fdb4757c0435ebaf0a0d8120e2690785244fb1f
+  - path: docs/site/_data/packages.yml
+    revision: sha256:57b2cbddd7dfac402bb7bb711f4c2c141d5ca54551bafd75dced406610019bb8
+  - path: docs/man/ratos.1
+    revision: sha256:29fb4395a0e150492ebeeb58621404441b49f0af03ba5b974f5ebb537ed96578
+  - path: bindings/dotnet/README.md
+    revision: sha256:a73d1dfe3e29681bfd902731bb30a30d3a8968a34d358abfcba33194cc068c93
+  - path: bindings/c/README.md
+    revision: sha256:02c139f4b0b6ed3db747ba7185b184ef45e85ad6a937c6768daf105258973fcc
+  - path: bindings/java/README.md
+    revision: sha256:3195646b2dd9fc1199d4d9b66069cf5df03b629270973b70287af0f795a01b49
+  - path: bindings/dart/CHANGELOG.md
+    revision: sha256:f5439e14fa62a1396de13d85c5199f735644a05840366f02055fe7b167d48935
+  - path: .agentic/workflows/release-1.0.11/agents/documentation-writer/release-docs/documentation-report.md
+    revision: sha256:249c53b0967c98f0feab2e6029d0106ec0d63a13ff986c04f3ef368a2b87e7b7
+  - path: .agentic/workflows/release-1.0.11/agents/documentation-writer/release-docs/completion-report.md
+    revision: sha256:537d6d6ae21d9d109fd6bcd9af7c6703359bf83e05b5e300f0760a2bf8449b36
+  gate: null
+- id: compatibility
+  role: compatibility-reviewer
+  status: APPROVED
+  depends_on:
+  - packages
+  - native_version
+  - release_docs
+  input_artifacts: &id036
+  - &id001
+    path: .agentic/workflows/release-1.0.11/agents/binding-implementer/packages/binding-report.md
+    revision: sha256:698046d8d39906b040910ef855b4fa98dea392f377883af9f020f0e9100c6474
+  - &id002
+    path: .agentic/workflows/release-1.0.11/agents/c-protocol-implementer/native-version/implementation-report.md
+    revision: sha256:e161f932f1f8b88d8321a52840042d88df61ae2aabfe93c5e8f335cc3ede8c53
+  - &id003
+    path: .agentic/workflows/release-1.0.11/agents/documentation-writer/release-docs/documentation-report.md
+    revision: sha256:249c53b0967c98f0feab2e6029d0106ec0d63a13ff986c04f3ef368a2b87e7b7
+  - &id004
+    path: .github/workflows/bindings.yml
+    revision: sha256:957c8e1269c309656b3b0bd40c13beeec4133f5a2acd038ba7da1a5c407ca76e
+  - &id005
+    path: .github/workflows/package.yml
+    revision: sha256:8b96805cfa6f25ac76094af947785136e16aca694003be1bb04974313c57359b
+  - &id006
+    path: CHANGELOG.md
+    revision: sha256:b1b2f72df734dcfabb488e0f541f0a13e987d3326525f076c7e8e1229a6f0270
+  - &id007
+    path: CMakeLists.txt
+    revision: sha256:fb5c806bb71cdcc4d291b2b3ba3510080a2b2a0ccdd19cac0b3f4b77831fc0b1
+  - &id008
+    path: README.md
+    revision: sha256:dd4e74a98d0487617979f807eb8b437062de76635b43854614e4ce9ef2728588
+  - &id009
+    path: bindings/c/README.md
+    revision: sha256:02c139f4b0b6ed3db747ba7185b184ef45e85ad6a937c6768daf105258973fcc
+  - &id010
+    path: bindings/dart/CHANGELOG.md
+    revision: sha256:f5439e14fa62a1396de13d85c5199f735644a05840366f02055fe7b167d48935
+  - &id011
+    path: bindings/dart/pubspec.yaml
+    revision: sha256:070b9612400904b71465c322f9468096f7950708564efd610ea7c8e440ddeb16
+  - &id012
+    path: bindings/dotnet/README.md
+    revision: sha256:a73d1dfe3e29681bfd902731bb30a30d3a8968a34d358abfcba33194cc068c93
+  - &id013
+    path: bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj
+    revision: sha256:b3a7da5acd1c98ccf3aed5959b4c79c86f1bdbf16f232c1d747229d1cf708e4e
+  - &id014
+    path: bindings/dotnet/src/Ratatoskr.Compatibility/Ratatoskr.Compatibility.csproj
+    revision: sha256:5fe541878fc3218d394e7457111cf5f2dd1a8f505323ee60d28b4a0d3555028e
+  - &id015
+    path: bindings/java/README.md
+    revision: sha256:3195646b2dd9fc1199d4d9b66069cf5df03b629270973b70287af0f795a01b49
+  - &id016
+    path: bindings/java/pom.xml
+    revision: sha256:d5783bc8bad6528df6bf766da47096db1c6d68e514d236a79ee3a4714bd51b9a
+  - &id017
+    path: bindings/java/src/test/java/io/github/endeavoury/ratatoskr/NativeDnsIntegrationTest.java
+    revision: sha256:e10b276ad5177fabe4561095bf93416f3a457553fab65cc380b4e884d543686e
+  - &id018
+    path: bindings/kotlin/pom.xml
+    revision: sha256:f9ee8076706f3fdaa0f5fbfac0b2846ed118e2ea52e980c990b1f7accb48a7f3
+  - &id019
+    path: bindings/lua/ratatoskr-1.0.11-1.rockspec
+    revision: sha256:6a19958e4a866bcb37e33c7045e71cd9fcb61cd26ca0da5c92f8890a366477bb
+  - &id020
+    path: bindings/node/package-lock.json
+    revision: sha256:f9a476161bc4a57d743ed80cb1cb65cd8d670b66eebcfc8b77708d1a084a667c
+  - &id021
+    path: bindings/node/package.json
+    revision: sha256:70ae3a296f0331dbc5125ae8f2ef5c4a916e8f16629e864d7b3d47f282737540
+  - &id022
+    path: bindings/python/src/ratatoskr/_version.py
+    revision: sha256:7fd1db71e754be6c831a46644170c517f137ffed9d377042d5b85bd96222a383
+  - &id023
+    path: bindings/python/tests/test_native.py
+    revision: sha256:a04d33bcbd00af30b6630df46e418f49b305caa0a9219bdf75ea6195e39e81ef
+  - &id024
+    path: bindings/ruby/ratatoskr.gemspec
+    revision: sha256:04aea23c2567107700e8213de4a6bd8835203d3f770dc2443718996d17fc7b17
+  - &id025
+    path: bindings/rust/Cargo.lock
+    revision: sha256:9d6c989dbd722eb9d891427eb133e6b2aef161f515ea0f20cfbbb77945861545
+  - &id026
+    path: bindings/rust/Cargo.toml
+    revision: sha256:be6a8c1a7ee3b0338e5b57eff16b90f3ae2ef49fa8c8d97682e58f428fba09ff
+  - &id027
+    path: conanfile.py
+    revision: sha256:0a6fcdc693022268e04f0d19b6e3d557dd8c9289607f8c7d2c5a6b5a8288d906
+  - &id028
+    path: docs/man/ratos.1
+    revision: sha256:29fb4395a0e150492ebeeb58621404441b49f0af03ba5b974f5ebb537ed96578
+  - &id029
+    path: docs/migration-dotnet.md
+    revision: sha256:10ff7e352c411661a6042e884fdb4757c0435ebaf0a0d8120e2690785244fb1f
+  - &id030
+    path: docs/publishing.md
+    revision: sha256:14f6aad0a797b6f3d3e21009e3b06faaebb0a384ae8196aa8b94d23956266150
+  - &id031
+    path: docs/site/_data/packages.yml
+    revision: sha256:57b2cbddd7dfac402bb7bb711f4c2c141d5ca54551bafd75dced406610019bb8
+  - &id032
+    path: docs/site/package-catalog/index.html
+    revision: sha256:0f6c2c96cf032f26919db2a9de0e08430ae5eebb176f367ba7b9f816dec9e89b
+  - &id033
+    path: include/ratatoskr/version.h
+    revision: sha256:421de562ade044cc7a00596a25ad0aee8bf0cd71cf6c374efa059cd07446bf4a
+  - &id034
+    path: packaging/arch/PKGBUILD
+    revision: sha256:e109429a98a13f3b4c305e1ae1b5aa9fcb502b41fecc74c949467c74fce0186f
+  output_artifacts:
+  - path: .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/compatibility-report.md
+    revision: sha256:4d94468419b017c3dedb303108e438f5e667a58305ce6d6b443165dfb20e107c
+  - path: .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/completion-report.md
+    revision: sha256:81e06c7884a70b3255235ac7485f1f50b50779a8befa115ac9325013a3d64e7e
+  - path: .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/reviews/g12.md
+    revision: sha256:ce8852a24cdd7d8f6445deb9abe55607151cef956cadd049ef5ad7bb21175418
+  gate: G12
+- id: final_review
+  role: final-reviewer
+  status: APPROVED
+  depends_on:
+  - compatibility
+  input_artifacts: &id037
+  - *id001
+  - *id002
+  - *id003
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - *id008
+  - *id009
+  - *id010
+  - *id011
+  - *id012
+  - *id013
+  - *id014
+  - *id015
+  - *id016
+  - *id017
+  - *id018
+  - *id019
+  - *id020
+  - *id021
+  - *id022
+  - *id023
+  - *id024
+  - *id025
+  - *id026
+  - *id027
+  - *id028
+  - *id029
+  - *id030
+  - *id031
+  - *id032
+  - *id033
+  - *id034
+  - path: .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/reviews/g12.md
+    revision: sha256:ce8852a24cdd7d8f6445deb9abe55607151cef956cadd049ef5ad7bb21175418
+  - path: .agentic/workflows/release-1.0.11/agents/protocol-orchestrator/intake/verification.md
+    revision: sha256:80ad25c4235dc291b42bc63907d6a9fe06e18140ee78023179bce60a219a05e2
+  output_artifacts:
+  - path: .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/final-review.md
+    revision: sha256:8368f8fe6b1e97b1cfce4efc7215ae9d3013f52f1af4d7bd7890c9ae1bdbf219
+  - path: .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/completion-report.md
+    revision: sha256:63eca9c1e2255b3abf285fabb71774cc48db5e8f73d240786b92aefd548b56fa
+  - &id035
+    path: .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/reviews/g14.md
+    revision: sha256:36d9336093aac5c5b231edc430df223980706e0629db67f353e5ca580b9be8f1
+  gate: G14
+- id: publication
+  role: protocol-orchestrator
+  status: IN_PROGRESS
+  depends_on:
+  - final_review
+  input_artifacts:
+  - *id035
+  output_artifacts: []
+  gate: null
+gates:
+- id: G0
+  applicable: true
+  rationale: Maintainer-authorized stable release and identity change.
+  status: APPROVED
+  record: .agentic/workflows/release-1.0.11/request.md
+  input_revisions:
+  - path: .agentic/workflows/release-1.0.11/request.md
+    revision: '1'
+- id: G1
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G2
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G3
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G4
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G5
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G6
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G7
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G8
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G9
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: BINDING_DESIGN
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G10
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G11
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G13
+  applicable: false
+  rationale: No protocol, wire format, API, ABI or capability changes.
+  status: NOT_STARTED
+  record: null
+  input_revisions: []
+- id: G12
+  applicable: true
+  rationale: Package compatibility and identity migration.
+  status: APPROVED
+  record: .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/reviews/g12.md
+  input_revisions: *id036
+- id: G14
+  applicable: true
+  rationale: Independent acceptance of the release candidate.
+  status: APPROVED
+  record: .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/reviews/g14.md
+  input_revisions: *id037
+assignments:
+- id: packages
+  stage_id: packages
+  role: binding-implementer
+  status: COMPLETE
+  delegation: .agentic/workflows/release-1.0.11/agents/protocol-orchestrator/intake/delegations/packages.md
+  agent_id: /root/packages
+  allowed_paths:
+  - .agentic/workflows/release-1.0.11/agents/binding-implementer/packages
+  - .github/workflows/package.yml
+  - .github/workflows/bindings.yml
+  - bindings/dotnet/src/Ratatoskr/Ratatoskr.csproj
+  - bindings/dotnet/src/Ratatoskr.Compatibility/Ratatoskr.Compatibility.csproj
+  - bindings/node/package.json
+  - bindings/node/package-lock.json
+  - bindings/python/src/ratatoskr/_version.py
+  - bindings/python/tests/test_native.py
+  - bindings/java/pom.xml
+  - bindings/java/src/test/java/io/github/endeavoury/ratatoskr/NativeDnsIntegrationTest.java
+  - bindings/kotlin/pom.xml
+  - bindings/rust/Cargo.toml
+  - bindings/rust/Cargo.lock
+  - bindings/lua/ratatoskr-0.1.0-1.rockspec
+  - bindings/lua/ratatoskr-1.0.11-1.rockspec
+  - bindings/dart/pubspec.yaml
+  - bindings/ruby/ratatoskr.gemspec
+  - conanfile.py
+  - packaging/arch/PKGBUILD
+  readonly_paths:
+  - All other paths
+  input_artifacts: []
+  expected_outputs:
+  - .agentic/workflows/release-1.0.11/agents/binding-implementer/packages/binding-report.md
+  - .agentic/workflows/release-1.0.11/agents/binding-implementer/packages/completion-report.md
+- id: native-version
+  stage_id: native_version
+  role: c-protocol-implementer
+  status: COMPLETE
+  delegation: .agentic/workflows/release-1.0.11/agents/protocol-orchestrator/intake/delegations/native-version.md
+  agent_id: /root/native_version
+  allowed_paths:
+  - .agentic/workflows/release-1.0.11/agents/c-protocol-implementer/native-version
+  - CMakeLists.txt
+  - include/ratatoskr/version.h
+  readonly_paths:
+  - All other paths
+  input_artifacts: []
+  expected_outputs:
+  - .agentic/workflows/release-1.0.11/agents/c-protocol-implementer/native-version/implementation-report.md
+  - .agentic/workflows/release-1.0.11/agents/c-protocol-implementer/native-version/completion-report.md
+- id: release-docs
+  stage_id: release_docs
+  role: documentation-writer
+  status: COMPLETE
+  delegation: .agentic/workflows/release-1.0.11/agents/protocol-orchestrator/intake/delegations/release-docs.md
+  agent_id: /root/release_docs
+  allowed_paths:
+  - .agentic/workflows/release-1.0.11/agents/documentation-writer/release-docs
+  - README.md
+  - CHANGELOG.md
+  - docs/publishing.md
+  - docs/migration-dotnet.md
+  - docs/site/_data/packages.yml
+  - docs/man/ratos.1
+  - bindings/dotnet/README.md
+  - bindings/c/README.md
+  - bindings/java/README.md
+  - bindings/dart/CHANGELOG.md
+  readonly_paths:
+  - All other paths
+  input_artifacts: []
+  expected_outputs:
+  - .agentic/workflows/release-1.0.11/agents/documentation-writer/release-docs/documentation-report.md
+  - .agentic/workflows/release-1.0.11/agents/documentation-writer/release-docs/completion-report.md
+- id: compatibility
+  stage_id: compatibility
+  role: compatibility-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/release-1.0.11/agents/protocol-orchestrator/intake/delegations/compatibility.md
+  agent_id: /root/release_compatibility
+  allowed_paths:
+  - .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id036
+  expected_outputs:
+  - .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/compatibility-report.md
+  - .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/completion-report.md
+  - .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/reviews/g12.md
+- id: final-review
+  stage_id: final_review
+  role: final-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/release-1.0.11/agents/protocol-orchestrator/intake/delegations/final-review.md
+  agent_id: /root/stable_release_final
+  allowed_paths:
+  - .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id037
+  expected_outputs:
+  - .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/final-review.md
+  - .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/completion-report.md
+  - .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/reviews/g14.md
+blocked_by: []
+decisions: []
+handoffs: []
+history:
+- at: '2026-12-12T12:17:38.166764+00:00'
+  actor: protocol-orchestrator
+  event: Accepted stable version and package identity request.
+  references:
+  - .agentic/workflows/release-1.0.11/request.md
+- at: '2026-12-12T12:23:50.043779+00:00'
+  actor: protocol-orchestrator
+  event: Recorded independent G12 acceptance of stable release candidate.
+  references:
+  - .agentic/workflows/release-1.0.11/agents/compatibility-reviewer/compatibility/reviews/g12.md
+- at: '2026-12-12T12:26:11.350390+00:00'
+  actor: protocol-orchestrator
+  event: Recorded independent G14 and approved the exact candidate for the authorized
+    stable tag push.
+  references:
+  - .agentic/workflows/release-1.0.11/agents/final-reviewer/final-review/reviews/g14.md

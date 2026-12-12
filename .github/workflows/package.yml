@@ -167,15 +167,15 @@ jobs:
               if path.is_file()
           }
           assert len(expected) == 6, expected
-          with ZipFile(f"artifacts/Endeavoury.Ratatoskr.{version}.nupkg") as package:
+          with ZipFile(f"artifacts/Ratatoskr.Core.{version}.nupkg") as package:
               assert expected <= set(package.namelist()), package.namelist()
-          with ZipFile(f"artifacts/Endeavoury.DNS.Client.{version}.nupkg") as package:
-              root = ET.fromstring(package.read("Endeavoury.DNS.Client.nuspec"))
+          with ZipFile(f"artifacts/Ratatoskr.DNS.{version}.nupkg") as package:
+              root = ET.fromstring(package.read("Ratatoskr.DNS.nuspec"))
               dependencies = {
                   node.attrib["id"]: node.attrib["version"]
                   for node in root.findall(".//{*}dependency")
               }
-              assert dependencies.get("Endeavoury.Ratatoskr") == version, dependencies
+              assert dependencies.get("Ratatoskr.Core") == version, dependencies
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -416,11 +416,19 @@ jobs:
               gh release edit "$RELEASE_TAG" --draft=false
             fi
           elif [[ "$PREVIEW" == true ]]; then
-            existing_commit=$(gh api "$commit_path" --jq .sha 2>/dev/null || true)
-            if [[ -n "$existing_commit" && "$existing_commit" != "$RELEASE_COMMIT" ]]; then
-              echo "::error::$RELEASE_TAG belongs to a different commit."
-              exit 1
-            fi
+            tag_status=0
+            git ls-remote --exit-code "$GITHUB_SERVER_URL/$GH_REPO.git" \
+              "refs/tags/$RELEASE_TAG" >/dev/null || tag_status=$?
+            case "$tag_status" in
+              0)
+                if [[ $(gh api "$commit_path" --jq .sha) != "$RELEASE_COMMIT" ]]; then
+                  echo "::error::$RELEASE_TAG belongs to a different commit."
+                  exit 1
+                fi
+                ;;
+              2) ;; # No matching tag.
+              *) exit "$tag_status" ;;
+            esac
             run_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
             gh release create "$RELEASE_TAG" artifacts/* --target "$RELEASE_COMMIT" \
               --prerelease --latest=false --title "$RELEASE_TAG" \
@@ -440,7 +448,7 @@ jobs:
     if: vars.PUBLISH_NUGET == 'true'
     environment:
       name: nuget
-      url: https://www.nuget.org/packages/Endeavoury.Ratatoskr
+      url: https://www.nuget.org/packages/Ratatoskr.Core
     permissions:
       contents: read
       id-token: write
@@ -464,7 +472,7 @@ jobs:
           RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          for id in Endeavoury.Ratatoskr Endeavoury.DNS.Client; do
+          for id in Ratatoskr.Core Ratatoskr.DNS; do
             dotnet nuget push "dist/$id.$RELEASE_VERSION.nupkg" \
               --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
           done

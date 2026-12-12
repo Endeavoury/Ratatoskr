@@ -9,10 +9,6 @@ many language bindings, and one native command: `ratos`. DNS is the first produc
 protocol. Future protocols will be added as independent modules without duplicating
 their implementations in each language.
 
-> **Milestone status:** the native DNS path, CLI, C ABI, and .NET binding are usable.
-> The ABI is version 1, but the product is pre-1.0 and its API should still be treated
-> as an initial compatibility contract.
-
 [Implementation documentation](https://endeavoury.github.io/Ratatoskr/) · [Documentation source](docs/README.md)
 
 ## Build
@@ -101,6 +97,10 @@ All returned allocations stay owned by Ratatoskr. See [ABI policy](docs/abi.md).
 
 ## .NET
 
+```sh
+dotnet add package Ratatoskr.Core --version 1.0.11
+```
+
 ```csharp
 using Ratatoskr;
 
@@ -109,9 +109,9 @@ foreach (var record in result.Answers)
     Console.WriteLine(record);
 ```
 
-The .NET package uses source-generated native interop and `SafeHandle`; it calls
-`libratatoskr` directly. The legacy `DNS.Client` namespace remains as a compatibility
-adapter for existing consumers. See [migration notes](docs/migration-dotnet.md).
+The .NET package calls `libratatoskr` directly through source-generated native interop
+and uses `SafeHandle` for ownership. Applications using the `DNS.Client` namespace can
+install `Ratatoskr.DNS`. See [migration notes](docs/migration-dotnet.md).
 
 ## Java
 
