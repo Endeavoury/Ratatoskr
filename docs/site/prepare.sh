@@ -18,7 +18,7 @@ if [[ -n "$(ls -A "$output")" ]]; then
 fi
 
 site=docs/site
-cp -R "$site"/{_config.yml,_data,_layouts,assets,index.html,implementation,protocols,languages,packages} "$output/"
+cp -R "$site"/{_config.yml,_data,_layouts,assets,index.html,implementation,protocols,languages,package-catalog} "$output/"
 
 repository=https://github.com/Endeavoury/Ratatoskr/blob/master
 for source in docs/*.md bindings/README.md bindings/*/README.md; do
@@ -29,6 +29,6 @@ for source in docs/*.md bindings/README.md bindings/*/README.md; do
     # Keep links to repository-only files on GitHub in the staged copies.
     sed -e "s|](agentic/|]($repository/docs/agentic/|g" \
       -e "s|](man/|]($repository/docs/man/|g" \
-      -e "s|](../\.github/|]($repository/.github/|g" "$source"
+      -e "s|](\.\./\.github/|]($repository/.github/|g" "$source"
   } > "$output/$source"
 done

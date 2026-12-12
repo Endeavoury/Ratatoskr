@@ -16,7 +16,8 @@ paths and adds the site layout. Edit the source guides in place.
 - **Package.** Add an entry to [packages.yml](_data/packages.yml) with its
   ecosystem, exact published or intended identity, delivery channel, and
   associated language IDs. Multiple packages can reference the same language,
-  and one package can serve several languages. Verify availability before
+  and one package can serve several languages. Use `language_label` to
+  distinguish packages that share an ecosystem. Verify availability before
   describing a package as published.
 
 Use plain Markdown in the canonical guides. Link to staged documents with

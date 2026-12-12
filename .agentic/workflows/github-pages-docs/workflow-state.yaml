@@ -6,14 +6,14 @@ workflow:
   target:
     kind: component
     id: github-pages
-  status: IN_PROGRESS
+  status: COMPLETE
   request: .agentic/workflows/github-pages-docs/request.md
   manifest: .agentic/workflows/github-pages-docs/manifest.yaml
   baseline_revision: d9852dd666696ebe05990f4488e81cd34b66c187
-  updated_at: '2026-12-12T09:17:53.975877+00:00'
+  updated_at: '2026-12-12T09:27:38.026050+00:00'
   scope_mode: implementation
-current_stage: site
-active_role: protocol-orchestrator
+current_stage: null
+active_role: null
 stages:
 - id: request
   role: protocol-orchestrator
@@ -24,36 +24,145 @@ stages:
   gate: G0
 - id: site
   role: documentation-writer
-  status: IN_PROGRESS
+  status: APPROVED
   depends_on:
   - request
   input_artifacts: []
-  output_artifacts: []
+  output_artifacts:
+  - &id001
+    path: README.md
+    revision: sha256:2f40a584da2e8a7d829a64d97fc0ebb8c510fcc4321dce5de778c2504ada903e
+  - &id003
+    path: docs/site/README.md
+    revision: sha256:d45af4656062a44c8024ca4f43ab76ffb6ae1bab5199be59680b801f17a3d96e
+  - &id004
+    path: docs/site/_config.yml
+    revision: sha256:0167c10208b6432abecd8c0fe5bcc648af5282584aca472dd3cc358aade84495
+  - &id005
+    path: docs/site/_data/languages.yml
+    revision: sha256:1f456e183ce3c250337cf4a8dde16a1180533c9add6aa956f5367c15d4c1b3de
+  - &id006
+    path: docs/site/_data/navigation.yml
+    revision: sha256:659e319007763a282a0d9966bb218b6a5adbb965fabfc96b78a18d42e9ef6cdb
+  - &id007
+    path: docs/site/_data/packages.yml
+    revision: sha256:f8f4ca590119aff1ddb7f85bbff1b953ff18027a36344275dc3f81907c5c4bbb
+  - &id008
+    path: docs/site/_data/protocols.yml
+    revision: sha256:f040465fdf6afb2d9e6e553629f53c8204de0ae78af84d6bd57640e04aab70a4
+  - &id009
+    path: docs/site/_layouts/article.html
+    revision: sha256:841418cda4f0cfcf714cb707bfcc5b174f6f6107d8101d1861bed707eae71604
+  - &id010
+    path: docs/site/_layouts/default.html
+    revision: sha256:b3b1feb9bdcdfbff00c8047231b1f4e3a173498a8486f89963a4800cdfbbba8d
+  - &id011
+    path: docs/site/assets/site.css
+    revision: sha256:0431fd8768e0d4c9491cf27b4002177749e5175be1bfcbd0c48112d62fc8c944
+  - &id012
+    path: docs/site/implementation/index.html
+    revision: sha256:3a30654a2dca38ffbcaf5faff9eb8a84d31ef2d74eb074231ceb58aebc459249
+  - &id013
+    path: docs/site/index.html
+    revision: sha256:86f0bae6653385db4c8b7c3e8e3d27e43af15bbacf7a378e0b323cf77bb0fc8c
+  - &id014
+    path: docs/site/languages/index.html
+    revision: sha256:c6d65b4fa1d9e43d2052c3a9451c6922dabf0f98bb20cd6cd63895029fe7e372
+  - &id015
+    path: docs/site/package-catalog/index.html
+    revision: sha256:0f6c2c96cf032f26919db2a9de0e08430ae5eebb176f367ba7b9f816dec9e89b
+  - &id016
+    path: docs/site/prepare.sh
+    revision: sha256:e6842d356ff06de5f72931c1e2f02d209d102387a0a52226175f71a13dfdd646
+  - &id017
+    path: docs/site/protocols/index.html
+    revision: sha256:82224fbe8801b5654e6154ba0b87f4593bffb839c8645fc0b7f9c7fee1ca5faf
+  - path: .agentic/workflows/github-pages-docs/agents/documentation-writer/site/documentation-report.md
+    revision: sha256:9bbd4f1b2b7178531573c91f96d445819508ec8b255d8fb672ecd1b9f9352d0e
+  - path: .agentic/workflows/github-pages-docs/agents/documentation-writer/site/completion-report.md
+    revision: sha256:9946c91acf382a8d4c87bac242b0b09ea5101ee54bb9b2edb5815870b4d81ae1
   gate: null
 - id: deploy
   role: binding-implementer
-  status: IN_PROGRESS
+  status: APPROVED
   depends_on:
   - request
   input_artifacts: []
-  output_artifacts: []
+  output_artifacts:
+  - &id002
+    path: .github/workflows/docs.yml
+    revision: sha256:cf9618a5d3f46ff97380184a966550bb57329d4adcdb180b983dc229eac90370
+  - path: .agentic/workflows/github-pages-docs/agents/binding-implementer/deploy/binding-report.md
+    revision: sha256:d97440f16864b2b6d28563fef2a6361bc74ad322ba79b2eb77681f5f5eb56d4b
+  - path: .agentic/workflows/github-pages-docs/agents/binding-implementer/deploy/completion-report.md
+    revision: sha256:61e635024655c49dd7d05afea7cfffca5bbc240fe3a6029b79f5006355dd18fb
   gate: null
 - id: site_review
   role: conformance-reviewer
-  status: NOT_STARTED
+  status: APPROVED
   depends_on:
   - site
   - deploy
-  input_artifacts: []
-  output_artifacts: []
+  input_artifacts: &id018
+  - *id001
+  - *id002
+  - *id003
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - *id008
+  - *id009
+  - *id010
+  - *id011
+  - *id012
+  - *id013
+  - *id014
+  - *id015
+  - *id016
+  - *id017
+  output_artifacts:
+  - path: .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/conformance-report.md
+    revision: sha256:cad35cf4de00b97bfa67342ee389faa517e327bf10678eb7c353da4e06db3101
+  - path: .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/completion-report.md
+    revision: sha256:54b54b61747f600318d1902e8c1b3b1d819b046ece3322a523aa74000a252dfe
+  - path: .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/reviews/g13.md
+    revision: sha256:890c96637c6f19b44a61756e85fe4145f92fbca034b193f67daebc798f290a77
   gate: G13
 - id: final_review
   role: final-reviewer
-  status: NOT_STARTED
+  status: APPROVED
   depends_on:
   - site_review
-  input_artifacts: []
-  output_artifacts: []
+  input_artifacts: &id019
+  - *id001
+  - *id002
+  - *id003
+  - *id004
+  - *id005
+  - *id006
+  - *id007
+  - *id008
+  - *id009
+  - *id010
+  - *id011
+  - *id012
+  - *id013
+  - *id014
+  - *id015
+  - *id016
+  - *id017
+  - path: .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/reviews/g13.md
+    revision: sha256:890c96637c6f19b44a61756e85fe4145f92fbca034b193f67daebc798f290a77
+  - path: .agentic/workflows/github-pages-docs/agents/protocol-orchestrator/intake/verification.md
+    revision: sha256:021364c345ba84570e81889811824fe4eb31b87c18272ede71d99e8585c34a84
+  output_artifacts:
+  - path: .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review/final-review.md
+    revision: sha256:0fe219c2eaa4c989bf58a2ce318ec02164c096f1b841f413a61c346e488161cd
+  - path: .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review/completion-report.md
+    revision: sha256:3cc1e91dd987e798f290cceea7dc9a1dd0e72049d01b367f295611101b72cf1f
+  - path: .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review/reviews/g14.md
+    revision: sha256:b542b4dcf3da0a735c221eed572b9d01efccd1ec08e88127bdc3150c165f8c7f
   gate: G14
 gates:
 - id: G0
@@ -139,9 +248,9 @@ gates:
 - id: G13
   applicable: true
   rationale: Check implementation documentation, catalogs and maintenance guidance.
-  status: NOT_STARTED
-  record: null
-  input_revisions: []
+  status: APPROVED
+  record: .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/reviews/g13.md
+  input_revisions: *id018
 - id: G12
   applicable: false
   rationale: No protocol, API, ABI, security or binding behavior changes.
@@ -151,14 +260,14 @@ gates:
 - id: G14
   applicable: true
   rationale: Independent acceptance of the site and Pages workflow.
-  status: NOT_STARTED
-  record: null
-  input_revisions: []
+  status: APPROVED
+  record: .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review/reviews/g14.md
+  input_revisions: *id019
 assignments:
 - id: site
   stage_id: site
   role: documentation-writer
-  status: IN_PROGRESS
+  status: COMPLETE
   delegation: .agentic/workflows/github-pages-docs/agents/protocol-orchestrator/intake/delegations/site.md
   agent_id: /root/site
   allowed_paths:
@@ -174,7 +283,7 @@ assignments:
 - id: deploy
   stage_id: deploy
   role: binding-implementer
-  status: IN_PROGRESS
+  status: COMPLETE
   delegation: .agentic/workflows/github-pages-docs/agents/protocol-orchestrator/intake/delegations/deploy.md
   agent_id: /root/deploy
   allowed_paths:
@@ -186,6 +295,36 @@ assignments:
   expected_outputs:
   - .agentic/workflows/github-pages-docs/agents/binding-implementer/deploy/binding-report.md
   - .agentic/workflows/github-pages-docs/agents/binding-implementer/deploy/completion-report.md
+- id: site-review
+  stage_id: site_review
+  role: conformance-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-pages-docs/agents/protocol-orchestrator/intake/delegations/site-review.md
+  agent_id: /root/site_review
+  allowed_paths:
+  - .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id018
+  expected_outputs:
+  - .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/conformance-report.md
+  - .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/completion-report.md
+  - .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/reviews/g13.md
+- id: final-review
+  stage_id: final_review
+  role: final-reviewer
+  status: COMPLETE
+  delegation: .agentic/workflows/github-pages-docs/agents/protocol-orchestrator/intake/delegations/final-review.md
+  agent_id: /root/docs_final
+  allowed_paths:
+  - .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review
+  readonly_paths:
+  - All other paths
+  input_artifacts: *id019
+  expected_outputs:
+  - .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review/final-review.md
+  - .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review/completion-report.md
+  - .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review/reviews/g14.md
 blocked_by: []
 decisions: []
 handoffs: []
@@ -195,3 +334,15 @@ history:
   event: Accepted documentation site scope and assigned the site and deploy owners.
   references:
   - .agentic/workflows/github-pages-docs/request.md
+- at: '2026-12-12T09:25:32.158825+00:00'
+  actor: protocol-orchestrator
+  event: Recorded independent G13 approval and submitted the corrected candidate for
+    final review.
+  references:
+  - .agentic/workflows/github-pages-docs/agents/conformance-reviewer/site-review/reviews/g13.md
+- at: '2026-12-12T09:27:38.026050+00:00'
+  actor: protocol-orchestrator
+  event: Recorded independent G14 approval for the corrected local site. Hosted deployment
+    still requires the corrective push and Pages source configuration.
+  references:
+  - .agentic/workflows/github-pages-docs/agents/final-reviewer/final-review/reviews/g14.md
