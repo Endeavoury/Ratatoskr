@@ -1,0 +1,130 @@
+name: Recover GitHub release v1.0.11
+
+on:
+  push:
+    branches:
+      - release/recover-v1.0.11
+
+permissions: {}
+
+concurrency:
+  group: recover-v1.0.11
+
+jobs:
+  recover:
+    if: github.repository == 'Endeavoury/Ratatoskr'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: Endeavoury/Ratatoskr
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_SHA: b80adaa737e44f9d63f09f92d6007b2908df2e63
+      SOURCE_RUN: '48974036535'
+      PUBLISH_JOB: '150631918725'
+      RELEASE_TAG: v1.0.11
+    steps:
+      - name: Verify the tag and completed stable build
+        shell: bash
+        run: |
+          set -E
+          trap 'echo "::error::Release source verification failed at line $LINENO"' ERR
+          tag_commit=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)
+          if [[ "$tag_commit" != "$SOURCE_SHA" ]]; then
+            echo "::error::$RELEASE_TAG does not point to the source build commit."
+            exit 1
+          fi
+          gh api "repos/$GH_REPO/actions/runs/$SOURCE_RUN" |
+            jq -e --arg tag "$RELEASE_TAG" --arg sha "$SOURCE_SHA" '
+              .path == ".github/workflows/package.yml" and .event == "push" and
+              .head_branch == $tag and .head_sha == $sha and .status == "completed" and
+              .conclusion == "failure"
+            ' >/dev/null
+          gh api "repos/$GH_REPO/actions/runs/$SOURCE_RUN/jobs?per_page=100" |
+            jq -e --arg job "$PUBLISH_JOB" '
+              all(.jobs[]; .conclusion == "success" or
+                ((.id | tostring) == $job and .name == "Publish GitHub release" and .conclusion == "failure") or
+                ((.name | startswith("Publish to ")) and .conclusion == "skipped")) and
+              ([.jobs[] | select(.conclusion == "failure") | .id | tostring] == [$job]) and
+              (["nuget", "npm", "maven", "python", "ecosystem-packages"] -
+                [.jobs[] | select(.conclusion == "success").name] | length == 0)
+            ' >/dev/null
+
+      - name: Diagnose the original publish failure
+        shell: bash
+        run: |
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          if gh api "repos/$GH_REPO/actions/jobs/$PUBLISH_JOB/logs" >"$log" 2>/dev/null; then
+            if grep -Fq 'is a directory' "$log"; then
+              echo "::notice::The original release step treated a directory as a release asset."
+            elif grep -Fq 'Resource not accessible by integration' "$log"; then
+              echo "::notice::GitHub denied an integration API request in the original release step."
+            else
+              echo "::notice::Original publish log retrieved, with no recognized error signature."
+            fi
+          else
+            echo "::notice::The workflow token cannot retrieve the original publish log."
+          fi
+
+      - name: Download the five stable release artifact groups
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          repository: Endeavoury/Ratatoskr
+          run-id: '48974036535'
+          artifact-ids: '16616652346,16616647279,16616448885,16615929280,16615614821'
+          path: recovered-artifacts
+
+      - name: Upload verified files and publish the existing tag
+        shell: bash
+        run: |
+          set -E
+          trap 'echo "::error::Release publication failed at line $LINENO"' ERR
+          for group in maven nuget ecosystems npm pypi; do
+            test -d "recovered-artifacts/release-$group-1.0.11"
+          done
+          test -s recovered-artifacts/release-nuget-1.0.11/Ratatoskr.Core.1.0.11.nupkg
+          test -s recovered-artifacts/release-nuget-1.0.11/Ratatoskr.DNS.1.0.11.nupkg
+          test -s recovered-artifacts/release-npm-1.0.11/ratatoskr-core-1.0.11.tgz
+          if [[ -n $(find recovered-artifacts -mindepth 2 -type d -print -quit) ]]; then
+            echo "::notice::Artifacts include nested paths. Release assets will use each file's basename."
+          fi
+          mapfile -d '' -t files < <(find recovered-artifacts -type f -print0 | sort -z)
+          declare -A names=()
+          for file in "${files[@]}"; do
+            name=${file##*/}
+            if [[ ! "$name" =~ ^[[:alnum:]._-]+$ || -n ${names[$name]+present} || ! -s "$file" ]]; then
+              echo "::error::Release artifact has an invalid or duplicate filename, or is empty."
+              exit 1
+            fi
+            names[$name]=1
+          done
+
+          if ! release=$(gh release view "$RELEASE_TAG" --repo "$GH_REPO" --json assets,isDraft); then
+            gh release create "$RELEASE_TAG" --repo "$GH_REPO" --verify-tag --draft \
+              --title "$RELEASE_TAG" \
+              --notes 'Ratatoskr 1.0.11 includes the Ratatoskr.Core and Ratatoskr.DNS NuGet packages and @ratatoskr/core for npm. The DNS package preserves the DNS.Client compatibility API.'
+            release='{"assets":[],"isDraft":true}'
+          fi
+          for file in "${files[@]}"; do
+            name=${file##*/}
+            state=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .state' <<<"$release")
+            case "$state" in
+              uploaded)
+                size=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .size' <<<"$release")
+                if [[ "$size" != "$(stat -c %s "$file")" ]]; then
+                  echo "::error::Existing release asset $name does not match the source build size."
+                  exit 1
+                fi
+                ;;
+              starter) gh release upload "$RELEASE_TAG" "$file" --repo "$GH_REPO" --clobber ;;
+              '') gh release upload "$RELEASE_TAG" "$file" --repo "$GH_REPO" ;;
+              *) echo "::error::Unexpected asset state for $name."; exit 1 ;;
+            esac
+          done
+          if [[ $(jq -r '.isDraft' <<<"$release") == true ]]; then
+            gh release edit "$RELEASE_TAG" --repo "$GH_REPO" --draft=false --latest
+          fi
+          gh release view "$RELEASE_TAG" --repo "$GH_REPO" --json url,assets,isDraft
